@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>知识库运营 · 智能体数据运营平台</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+.kb-type-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:20px; }
+.kb-card { background:var(--card-bg); backdrop-filter:var(--glass); border:1px solid var(--card-border); border-radius:var(--radius); padding:18px; box-shadow:var(--shadow); cursor:pointer; transition:all 0.2s; border-top:3px solid transparent; }
+.kb-card:hover { transform:translateY(-2px); box-shadow:0 6px 24px rgba(59,130,246,0.12); }
+.kb-card.active-card { border-top-color:var(--primary); }
+.kb-card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+.kb-card-title { font-weight:700; font-size:14px; display:flex; align-items:center; gap:8px; }
+.kb-count { font-size:26px; font-weight:700; margin-bottom:12px; }
+.kb-metrics { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.kb-metric .label { font-size:11px; color:var(--text-muted); }
+.kb-metric .val { font-size:15px; font-weight:600; margin-top:2px; }
+@media(max-width:900px) { .kb-type-grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<!-- ========== Sidebar ========== -->
+<aside class="sidebar">
+  <div class="sidebar-logo"><h1>智能体运营平台</h1><p>Agent Operations Center</p></div>
+  <nav class="sidebar-nav">
+    <div class="nav-group-title">总览</div>
+    <a class="nav-item" href="overview.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>数据总览</a>
+    <div class="nav-group-title">运维监控</div>
+    <a class="nav-item" href="monitor.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>调度资源监控</a>
+    <div class="nav-group-title">业务运营</div>
+    <a class="nav-item" href="multi-endpoint.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>多端业务数据</a>
+    <a class="nav-item active" href="kb-ops.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>知识库运营</a>
+    <a class="nav-item" href="resource-cost.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>资源消耗统计</a>
+  </nav>
+  <div class="sidebar-footer">v1.0.0 · 智能体运营中心</div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-title">精细化知识库运营</div>
+    <div class="topbar-right">
+      <div class="topbar-time" id="topbarTime"></div>
+      <div class="topbar-badge" onclick="showModal('alertModal')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <span class="dot"></span>
+      </div>
+    </div>
+  </header>
+
+  <div class="content page-enter">
+
+    <!-- Filter bar -->
+    <div class="filter-bar" style="margin-bottom:16px;">
+      <button class="btn btn-primary" onclick="showModal('addKBModal')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        新增内容
+      </button>
+      <button class="btn btn-outline" onclick="showModal('optimizeModal')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        内容优化建议
+      </button>
+      <select>
+        <option>全部知识库</option><option>景区全量知识库</option><option>酒店服务知识库</option><option>金融产品知识库</option>
+      </select>
+      <select>
+        <option>今日</option><option>近7日</option><option>近30日</option>
+      </select>
+      <button class="btn btn-outline" onclick="alert('导出知识库报告（演示）')">导出报告</button>
+    </div>
+
+    <!-- ── 知识库总览卡片 ── -->
+    <div class="grid-6" style="margin-bottom:20px;">
+      <div class="mini-stat"><div class="label">知识库总量</div><div class="value">8,456</div><div class="sub">↑ 326 本周新增</div></div>
+      <div class="mini-stat"><div class="label">总调用量</div><div class="value">45.6K</div><div class="sub">↑ 12.5% 较昨日</div></div>
+      <div class="mini-stat"><div class="label">匹配成功率</div><div class="value" style="color:var(--success);">86.7%</div><div class="sub">↑ 1.3% 较昨日</div></div>
+      <div class="mini-stat"><div class="label">拒答率</div><div class="value" style="color:var(--warning);">5.2%</div><div class="sub">↓ 0.8% 较昨日</div></div>
+      <div class="mini-stat"><div class="label">检索平均耗时</div><div class="value">142ms</div><div class="sub">↓ 12ms 较昨日</div></div>
+      <div class="mini-stat"><div class="label">数据更新频率</div><div class="value">日均58</div><div class="sub">条数据更新</div></div>
+    </div>
+
+    <!-- ── 三类数据卡片（点击切换） ── -->
+    <div class="kb-type-grid">
+      <div class="kb-card active-card" onclick="switchKB('faq',this)">
+        <div class="kb-card-header">
+          <div class="kb-card-title"><span style="color:#3B82F6;font-size:16px;">●</span> FAQ 数据</div>
+          <span class="badge badge-primary">3,218 条</span>
+        </div>
+        <div class="kb-count" style="color:#3B82F6;">3,218</div>
+        <div class="kb-metrics">
+          <div class="kb-metric"><div class="label">总展示次数</div><div class="val">128.5K</div></div>
+          <div class="kb-metric"><div class="label">点击率</div><div class="val" style="color:var(--success);">34.7%</div></div>
+          <div class="kb-metric"><div class="label">直接解决率</div><div class="val" style="color:var(--success);">62.3%</div></div>
+          <div class="kb-metric"><div class="label">解决会话数</div><div class="val">18,942</div></div>
+        </div>
+      </div>
+      <div class="kb-card" onclick="switchKB('qa',this)">
+        <div class="kb-card-header">
+          <div class="kb-card-title"><span style="color:#8B5CF6;font-size:16px;">●</span> QA 文档</div>
+          <span class="badge badge-primary">3,847 条</span>
+        </div>
+        <div class="kb-count" style="color:#8B5CF6;">3,847</div>
+        <div class="kb-metrics">
+          <div class="kb-metric"><div class="label">总调用次数</div><div class="val">256.3K</div></div>
+          <div class="kb-metric"><div class="label">匹配成功率</div><div class="val" style="color:var(--success);">89.2%</div></div>
+          <div class="kb-metric"><div class="label">平均解决会话</div><div class="val">3.4</div></div>
+          <div class="kb-metric"><div class="label">总命中次数</div><div class="val">228.6K</div></div>
+        </div>
+      </div>
+      <div class="kb-card" onclick="switchKB('rag',this)">
+        <div class="kb-card-header">
+          <div class="kb-card-title"><span style="color:#06B6D4;font-size:16px;">●</span> 数据文档</div>
+          <span class="badge badge-primary">1,391 条</span>
+        </div>
+        <div class="kb-count" style="color:#06B6D4;">1,391</div>
+        <div class="kb-metrics">
+          <div class="kb-metric"><div class="label">总检索次数</div><div class="val">89.4K</div></div>
+          <div class="kb-metric"><div class="label">检索召回率</div><div class="val" style="color:var(--warning);">72.3%</div></div>
+          <div class="kb-metric"><div class="label">平均检索耗时</div><div class="val">178ms</div></div>
+          <div class="kb-metric"><div class="label">总引用次数</div><div class="val">45.2K</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── FAQ 分析 ── -->
+    <div id="panel-faq">
+      <div class="grid-2" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-title">FAQ 点击率趋势 · 近7日</div>
+          <div class="chart-container chart-sm" id="chart-faq-click"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">TOP 10 热门 FAQ</div>
+          <div id="faq-top-rank" style="max-height:230px;overflow-y:auto;"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">低点击 / 低解决率 FAQ 列表</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>FAQ 问题</th><th>展示次数</th><th>点击次数</th><th>点击率</th><th>直接解决率</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr><td>如何修改账户密码？</td><td>2,340</td><td>312</td><td><span class="badge badge-danger">13.3%</span></td><td><span class="badge badge-danger">28.1%</span></td><td><button class="btn btn-sm btn-outline" onclick="alert('优化内容（演示）')">优化内容</button></td></tr>
+              <tr><td>退款流程是怎样的？</td><td>1,890</td><td>278</td><td><span class="badge badge-warning">14.7%</span></td><td><span class="badge badge-warning">41.5%</span></td><td><button class="btn btn-sm btn-outline" onclick="alert('优化内容（演示）')">优化内容</button></td></tr>
+              <tr><td>产品保修政策说明</td><td>1,650</td><td>198</td><td><span class="badge badge-danger">12.0%</span></td><td><span class="badge badge-danger">32.7%</span></td><td><button class="btn btn-sm btn-outline" onclick="alert('优化内容（演示）')">优化内容</button></td></tr>
+              <tr><td>企业账户批量导入</td><td>1,420</td><td>145</td><td><span class="badge badge-danger">10.2%</span></td><td><span class="badge badge-danger">24.8%</span></td><td><button class="btn btn-sm btn-outline" onclick="alert('优化内容（演示）')">优化内容</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── QA 分析 ── -->
+    <div id="panel-qa" style="display:none;">
+      <div class="grid-2" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-title">QA 匹配成功率趋势 · 近7日</div>
+          <div class="chart-container chart-sm" id="chart-qa-trend"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">高命中 / 低命中 QA 排行</div>
+          <div class="tabs" style="margin-bottom:10px;">
+            <button class="tab-btn active" onclick="switchQARank('high',this)">高命中</button>
+            <button class="tab-btn" onclick="switchQARank('low',this)">低命中</button>
+          </div>
+          <div id="qa-rank" style="max-height:190px;overflow-y:auto;"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">QA 文档明细</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>QA 问题</th><th>调用次数</th><th>命中次数</th><th>匹配成功率</th><th>解决会话数</th><th>平均解决会话</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr><td>如何重置密码？</td><td>5,420</td><td>5,128</td><td><span class="badge badge-success">94.6%</span></td><td>4,890</td><td>3.8</td><td><button class="btn btn-sm btn-outline" onclick="alert('查看会话案例（演示）')">查看案例</button></td></tr>
+              <tr><td>支持哪些支付方式？</td><td>4,810</td><td>4,523</td><td><span class="badge badge-success">94.0%</span></td><td>4,210</td><td>3.5</td><td><button class="btn btn-sm btn-outline" onclick="alert('查看会话案例（演示）')">查看案例</button></td></tr>
+              <tr><td>配送范围有哪些城市？</td><td>3,920</td><td>3,245</td><td><span class="badge badge-warning">82.8%</span></td><td>2,870</td><td>2.9</td><td><button class="btn btn-sm btn-outline" onclick="alert('查看会话案例（演示）')">查看案例</button></td></tr>
+              <tr><td>会员等级权益说明</td><td>2,180</td><td>1,420</td><td><span class="badge badge-danger">65.1%</span></td><td>980</td><td>1.8</td><td><button class="btn btn-sm btn-outline" onclick="alert('优化QA（演示）')">优化内容</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── RAG 分析 ── -->
+    <div id="panel-rag" style="display:none;">
+      <div class="grid-2" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-title">RAG 检索召回率分布</div>
+          <div class="chart-container chart-sm" id="chart-rag-recall"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">高价值 / 高耗时检索源排行</div>
+          <div class="tabs" style="margin-bottom:10px;">
+            <button class="tab-btn active" onclick="switchRAGRank('value',this)">高价值文档</button>
+            <button class="tab-btn" onclick="switchRAGRank('slow',this)">高耗时来源</button>
+          </div>
+          <div id="rag-rank" style="max-height:190px;overflow-y:auto;"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">数据文档明细</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>文档名称</th><th>类型</th><th>检索次数</th><th>召回率</th><th>引用次数</th><th>检索耗时</th><th>相关性得分</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr><td>产品使用手册 v3.2</td><td><span class="badge badge-info">PDF</span></td><td>8,420</td><td><span class="badge badge-success">89.3%</span></td><td>5,230</td><td>145ms</td><td>0.92</td><td><button class="btn btn-sm btn-outline" onclick="alert('查看引用案例（演示）')">查看案例</button></td></tr>
+              <tr><td>API 接口文档</td><td><span class="badge badge-info">Markdown</span></td><td>6,180</td><td><span class="badge badge-success">85.1%</span></td><td>3,980</td><td>128ms</td><td>0.88</td><td><button class="btn btn-sm btn-outline" onclick="alert('查看引用案例（演示）')">查看案例</button></td></tr>
+              <tr><td>常见故障排查指南</td><td><span class="badge badge-info">PDF</span></td><td>4,560</td><td><span class="badge badge-warning">72.8%</span></td><td>2,140</td><td>312ms</td><td>0.71</td><td><button class="btn btn-sm btn-outline" onclick="alert('优化文档（演示）')">优化文档</button></td></tr>
+              <tr><td>历史工单知识库（爬取）</td><td><span class="badge badge-primary">网页爬取</span></td><td>3,210</td><td><span class="badge badge-danger">58.4%</span></td><td>1,080</td><td>456ms</td><td>0.56</td><td><button class="btn btn-sm btn-outline" onclick="alert('重新爬取（演示）')">重新爬取</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 迭代效果追踪 ── -->
+    <div class="card" style="margin-top:20px;">
+      <div class="card-title">知识库迭代效果追踪</div>
+      <div class="tabs" style="margin-bottom:14px;">
+        <button class="tab-btn active">最近迭代 (2026-05-26)</button>
+        <button class="tab-btn">上次迭代 (2026-05-20)</button>
+      </div>
+      <div class="grid-4">
+        <div class="mini-stat"><div class="label">匹配成功率变化</div><div class="value" style="color:var(--success);">+2.1%</div><div class="sub">84.6% → 86.7%</div></div>
+        <div class="mini-stat"><div class="label">拒答率变化</div><div class="value" style="color:var(--success);">-1.4%</div><div class="sub">6.6% → 5.2%</div></div>
+        <div class="mini-stat"><div class="label">检索耗时变化</div><div class="value" style="color:var(--success);">-18ms</div><div class="sub">160ms → 142ms</div></div>
+        <div class="mini-stat"><div class="label">迭代数据量</div><div class="value">+128</div><div class="sub">新增 86 · 优化 42</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ========== Alert Modal ========== -->
+<div class="modal-overlay" id="alertModal">
+  <div class="modal" style="width:560px;">
+    <div class="modal-header"><h3>告警管理</h3><button class="modal-close" onclick="closeModal('alertModal')">&times;</button></div>
+    <div class="modal-body"><div class="alert-list">
+      <div class="alert-item alert-info"><div class="alert-content"><div class="title">知识库数据文档匹配率偏低</div><div class="desc">数据文档匹配成功率 72.3%，建议优化检索策略</div><div class="time">2026-05-28 08:40 · <button class="btn btn-sm btn-outline" onclick="alert('优化检索策略（演示）')">立即处理</button></div></div></div>
+      <div class="alert-item alert-warning"><div class="alert-content"><div class="title">低命中 QA 占比上升</div><div class="desc">匹配率低于 70% 的 QA 占比 12.4%，建议迭代优化</div><div class="time">2026-05-28 07:30 · <button class="btn btn-sm btn-outline" onclick="showModal('optimizeModal')">一键优化</button></div></div></div>
+    </div></div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('alertModal')">关闭</button><button class="btn btn-primary" onclick="alert('已全部标记已读（演示）')">全部已读</button></div>
+  </div>
+</div>
+
+<!-- ========== 新增知识库内容 Modal ========== -->
+<div class="modal-overlay" id="addKBModal">
+  <div class="modal" style="width:580px;">
+    <div class="modal-header"><h3 id="addKBTitle">新增 FAQ</h3><button class="modal-close" onclick="closeModal('addKBModal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">所属类型</label>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary btn-sm" id="kb-type-faq" onclick="setKBType('faq')">FAQ 数据</button>
+          <button class="btn btn-outline btn-sm" id="kb-type-qa" onclick="setKBType('qa')">QA 文档</button>
+          <button class="btn btn-outline btn-sm" id="kb-type-rag" onclick="setKBType('rag')">数据文档</button>
+        </div>
+      </div>
+      <div id="faq-fields">
+        <div class="form-group"><label class="form-label">FAQ 问题 <span style="color:var(--danger);">*</span></label><input class="form-input" id="faq-q" placeholder="请输入用户常见问题，如：如何申请退款？"></div>
+        <div class="form-group"><label class="form-label">FAQ 回答 <span style="color:var(--danger);">*</span></label><textarea class="form-input" id="faq-a" rows="3" placeholder="请输入对应的标准回答内容"></textarea></div>
+        <div class="grid-2">
+          <div class="form-group"><label class="form-label">关联业务场景</label><select class="form-input"><option>通用</option><option>文旅服务</option><option>金融问答</option><option>客户服务</option></select></div>
+          <div class="form-group"><label class="form-label">优先级</label><select class="form-input"><option>普通</option><option>重要</option><option>高频（置顶）</option></select></div>
+        </div>
+        <div class="form-group" style="margin-bottom:0;"><label class="form-label">关键词标签</label><input class="form-input" placeholder="多个标签用逗号分隔，如：退款,售后,赔付"></div>
+      </div>
+      <div id="qa-fields" style="display:none;">
+        <div class="form-group"><label class="form-label">问题描述 <span style="color:var(--danger);">*</span></label><input class="form-input" placeholder="请输入问题描述"></div>
+        <div class="form-group"><label class="form-label">详细回答 <span style="color:var(--danger);">*</span></label><textarea class="form-input" rows="4" placeholder="请输入详细回答，可包含步骤说明"></textarea></div>
+        <div class="form-group" style="margin-bottom:0;"><label class="form-label">相关文档链接</label><input class="form-input" placeholder="可附带参考文档 URL"></div>
+      </div>
+      <div id="rag-fields" style="display:none;">
+        <div class="form-group"><label class="form-label">文档来源类型</label><select class="form-input"><option>手动上传（PDF/Word）</option><option>网页爬取</option><option>API 数据源</option><option>数据库导入</option></select></div>
+        <div class="form-group"><label class="form-label">文档上传</label>
+          <div style="border:2px dashed rgba(59,130,246,0.2);border-radius:8px;padding:24px;text-align:center;cursor:pointer;background:rgba(59,130,246,0.02);" onclick="alert('文件选择（演示）')">
+            <div style="font-size:24px;margin-bottom:8px;">📄</div>
+            <div style="font-size:13px;color:var(--text-secondary);">点击上传或拖拽文件至此</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">支持 PDF、Word、Markdown，单文件最大 50MB</div>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:0;"><label class="form-label">文档分类标签</label><input class="form-input" placeholder="如：产品手册、故障排查、操作指南"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addKBModal')">取消</button>
+      <button class="btn btn-primary" onclick="alert('内容已提交审核，预计 5 分钟后生效（演示）'); closeModal('addKBModal')">提交</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 内容优化 Modal ========== -->
+<div class="modal-overlay" id="optimizeModal">
+  <div class="modal" style="width:600px;">
+    <div class="modal-header"><h3>知识库内容优化建议</h3><button class="modal-close" onclick="closeModal('optimizeModal')">&times;</button></div>
+    <div class="modal-body" style="max-height:72vh;overflow-y:auto;">
+      <div class="alert-item alert-warning" style="margin-bottom:16px;">
+        <div class="alert-content">
+          <div class="title">AI 诊断：发现 18 条需要优化的知识库内容</div>
+          <div class="desc">基于近7日命中率、解决率、用户反馈综合分析，以下内容优先级最高</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>优先级</th><th>内容类型</th><th>问题描述</th><th>命中率</th><th>诊断</th><th>操作</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><span class="badge badge-danger">P0</span></td>
+              <td><span class="badge badge-primary">QA</span></td>
+              <td style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">会员等级权益说明</td>
+              <td><span class="badge badge-danger">65.1%</span></td>
+              <td style="font-size:11px;color:var(--text-secondary);">答案过时，需更新</td>
+              <td><button class="btn btn-sm btn-outline" onclick="alert('跳转编辑页（演示）')">编辑</button></td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-danger">P0</span></td>
+              <td><span class="badge badge-info">RAG</span></td>
+              <td style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">历史工单知识库（爬取）</td>
+              <td><span class="badge badge-danger">58.4%</span></td>
+              <td style="font-size:11px;color:var(--text-secondary);">数据陈旧，建议重爬</td>
+              <td><button class="btn btn-sm btn-outline" onclick="alert('重新爬取（演示）')">重爬</button></td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-warning">P1</span></td>
+              <td><span class="badge badge-success">FAQ</span></td>
+              <td style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">企业账户批量导入</td>
+              <td><span class="badge badge-warning">10.2%</span></td>
+              <td style="font-size:11px;color:var(--text-secondary);">表述晦涩，建议重写</td>
+              <td><button class="btn btn-sm btn-outline" onclick="alert('AI 辅助重写（演示）')">AI重写</button></td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-warning">P1</span></td>
+              <td><span class="badge badge-success">FAQ</span></td>
+              <td style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">如何修改账户密码？</td>
+              <td><span class="badge badge-warning">13.3%</span></td>
+              <td style="font-size:11px;color:var(--text-secondary);">操作步骤截图缺失</td>
+              <td><button class="btn btn-sm btn-outline" onclick="alert('补充截图（演示）')">补充</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:16px;display:flex;gap:8px;">
+        <button class="btn btn-outline" style="flex:1;" onclick="alert('一键生成优化计划（演示）')">生成优化计划</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="alert('批量提交优化（演示）'); closeModal('optimizeModal')">批量优化 P0 内容</button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('optimizeModal')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+// KB tab switch
+function switchKB(tab, el) {
+  ['faq','qa','rag'].forEach(t => document.getElementById('panel-'+t).style.display = t===tab ? 'block' : 'none');
+  document.querySelectorAll('.kb-card').forEach(c => c.classList.remove('active-card'));
+  el.classList.add('active-card');
+  if (tab === 'qa') { initQAPanel(); }
+  if (tab === 'rag') { initRAGPanel(); }
+}
+
+// KB type switcher in modal
+function setKBType(type) {
+  ['faq','qa','rag'].forEach(t => {
+    document.getElementById('kb-type-'+t).className = 'btn btn-sm ' + (t===type ? 'btn-primary' : 'btn-outline');
+    document.getElementById(t+'-fields').style.display = t===type ? 'block' : 'none';
+  });
+  document.getElementById('addKBTitle').textContent = '新增 ' + {faq:'FAQ 数据',qa:'QA 文档',rag:'数据文档'}[type];
+}
+
+// QA rank
+const QA_HIGH = [{name:'如何重置密码？',hits:5128},{name:'支持哪些支付方式？',hits:4523},{name:'订单如何查询？',hits:3890},{name:'如何申请退款？',hits:3210},{name:'产品保修说明',hits:2870}];
+const QA_LOW  = [{name:'会员等级权益',hits:1420},{name:'跨境物流查询',hits:1280},{name:'API错误码说明',hits:980},{name:'批量操作指南',hits:760},{name:'企业账户管理',hits:620}];
+function switchQARank(type, el) {
+  el.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderRankList('qa-rank', type==='high' ? QA_HIGH : QA_LOW, 'hits', type==='high' ? '#10B981' : '#EF4444');
+}
+
+// RAG rank
+const RAG_VALUE = [{name:'产品使用手册 v3.2',hits:5230},{name:'API接口文档',hits:3980},{name:'价格体系说明',hits:2870},{name:'操作流程图集',hits:2340},{name:'FAQ知识合集',hits:1980}];
+const RAG_SLOW  = [{name:'历史工单知识库',hits:456},{name:'外部法规库',hits:389},{name:'多语言产品手册',hits:340},{name:'视频字幕数据',hits:312},{name:'第三方API文档',hits:287}];
+function switchRAGRank(type, el) {
+  el.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderRankList('rag-rank', type==='value' ? RAG_VALUE : RAG_SLOW, 'hits', type==='value' ? '#06B6D4' : '#F59E0B');
+}
+
+// Top FAQ rank
+const FAQ_TOP = [
+  {name:'如何注册新账号？',hits:8920},{name:'配送时效是多久？',hits:7650},{name:'如何申请发票？',hits:6840},
+  {name:'会员有什么权益？',hits:5980},{name:'退换货政策说明',hits:5320},{name:'如何联系客服？',hits:4870},
+  {name:'支付失败怎么办？',hits:4210},{name:'积分怎么使用？',hits:3650},{name:'如何修改收货地址？',hits:3120},{name:'账户被冻结处理',hits:2870}
+];
+
+function initQAPanel() {
+  createLineChart('chart-qa-trend',
+    ['周一','周二','周三','周四','周五','周六','周日'],
+    [{label:'匹配成功率', data:[87.2,87.8,88.1,88.5,88.8,89.0,89.2]},{label:'直接解决率', data:[72.1,72.8,73.2,73.8,74.1,74.5,74.8]}]
+  );
+  renderRankList('qa-rank', QA_HIGH, 'hits', '#10B981');
+}
+function initRAGPanel() {
+  createBarChart('chart-rag-recall',
+    ['50-60%','60-70%','70-80%','80-90%','90-100%'],
+    [{label:'文档数', data:[120,280,410,350,231]}]
+  );
+  renderRankList('rag-rank', RAG_VALUE, 'hits', '#06B6D4');
+}
+
+// Init FAQ panel
+createLineChart('chart-faq-click',
+  ['周一','周二','周三','周四','周五','周六','周日'],
+  [{label:'点击率%', data:[32.1,32.8,33.4,33.9,34.2,34.5,34.7]}]
+);
+renderRankList('faq-top-rank', FAQ_TOP, 'hits', '#3B82F6');
+</script>
+</body>
+</html>

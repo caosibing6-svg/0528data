@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>内容优化建议 · 知识库运营 · 智能体数据运营平台</title>
+<link rel="stylesheet" href="../../shared.css">
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo"><h1>智能体运营平台</h1><p>Agent Operations Center</p></div>
+  <nav class="sidebar-nav">
+    <div class="nav-group-title">总览</div>
+    <a class="nav-item" href="../../overview.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>数据总览</a>
+    <div class="nav-group-title">运维监控</div>
+    <a class="nav-item" href="../../monitor.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>调度资源监控</a>
+    <div class="nav-group-title">业务运营</div>
+    <a class="nav-item" href="../../multi-endpoint.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>多端业务数据</a>
+    <a class="nav-item active" href="../../kb-ops.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>知识库运营</a>
+    <a class="nav-item" href="../../resource-cost.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>资源消耗统计</a>
+  </nav>
+  <div class="sidebar-footer">v1.0.0 · 智能体运营中心</div>
+</aside>
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-title">知识库内容优化建议</div>
+    <div class="topbar-right">
+      <div class="topbar-time" id="topbarTime"></div>
+      <a href="../../kb-ops.html" class="btn btn-outline btn-sm">← 返回知识库运营</a>
+    </div>
+  </header>
+  <div class="content page-enter">
+    <div class="alert-item alert-warning" style="margin-bottom:20px;">
+      <div class="alert-content">
+        <div class="title">AI 诊断：发现 18 条需要优化的知识库内容</div>
+        <div class="desc">基于近7日命中率、解决率、用户反馈综合分析，以下内容优先级最高</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>优先级</th><th>内容类型</th><th>问题描述</th><th>命中率</th><th>诊断</th><th>操作</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge badge-danger">P0</span></td><td><span class="badge badge-primary">QA</span></td><td style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">会员等级权益说明</td><td><span class="badge badge-danger">65.1%</span></td><td style="font-size:11px;color:var(--text-secondary);">答案过时，需更新</td><td><button class="btn btn-sm btn-outline" onclick="alert('跳转编辑页（演示）')">编辑</button></td></tr>
+            <tr><td><span class="badge badge-danger">P0</span></td><td><span class="badge badge-info">RAG</span></td><td style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">历史工单知识库（爬取）</td><td><span class="badge badge-danger">58.4%</span></td><td style="font-size:11px;color:var(--text-secondary);">数据陈旧，建议重爬</td><td><button class="btn btn-sm btn-outline" onclick="alert('重新爬取（演示）')">重爬</button></td></tr>
+            <tr><td><span class="badge badge-warning">P1</span></td><td><span class="badge badge-success">FAQ</span></td><td style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">企业账户批量导入</td><td><span class="badge badge-warning">10.2%</span></td><td style="font-size:11px;color:var(--text-secondary);">表述晦涩，建议重写</td><td><button class="btn btn-sm btn-outline" onclick="alert('AI 辅助重写（演示）')">AI重写</button></td></tr>
+            <tr><td><span class="badge badge-warning">P1</span></td><td><span class="badge badge-success">FAQ</span></td><td style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">如何修改账户密码？</td><td><span class="badge badge-warning">13.3%</span></td><td style="font-size:11px;color:var(--text-secondary);">操作步骤截图缺失</td><td><button class="btn btn-sm btn-outline" onclick="alert('补充截图（演示）')">补充</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:16px;display:flex;gap:8px;">
+        <button class="btn btn-outline" style="flex:1;" onclick="alert('一键生成优化计划（演示）')">生成优化计划</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="alert('批量提交优化（演示）')">批量优化 P0 内容</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="../../shared.js"></script>
+</body>
+</html>

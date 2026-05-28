@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>编辑告警规则 · 调度资源监控 · 智能体数据运营平台</title>
+<link rel="stylesheet" href="../../shared.css">
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo"><h1>智能体运营平台</h1><p>Agent Operations Center</p></div>
+  <nav class="sidebar-nav">
+    <div class="nav-group-title">总览</div>
+    <a class="nav-item" href="../../overview.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>数据总览</a>
+    <div class="nav-group-title">运维监控</div>
+    <a class="nav-item active" href="../../monitor.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>调度资源监控</a>
+    <div class="nav-group-title">业务运营</div>
+    <a class="nav-item" href="../../multi-endpoint.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>多端业务数据</a>
+    <a class="nav-item" href="../../kb-ops.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>知识库运营</a>
+    <a class="nav-item" href="../../resource-cost.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>资源消耗统计</a>
+  </nav>
+  <div class="sidebar-footer">v1.0.0 · 智能体运营中心</div>
+</aside>
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-title">编辑告警规则</div>
+    <div class="topbar-right">
+      <div class="topbar-time" id="topbarTime"></div>
+      <a href="../../monitor.html" class="btn btn-outline btn-sm">← 返回调度监控</a>
+    </div>
+  </header>
+  <div class="content page-enter">
+    <div class="card" style="max-width:560px;">
+      <div class="form-group">
+        <label class="form-label">模型调用 P95 阈值</label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input class="form-input" value="3000" type="number" style="flex:1;"> <span style="font-size:13px;color:var(--text-secondary);">ms</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">知识库检索 P95 阈值</label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input class="form-input" value="500" type="number" style="flex:1;"> <span style="font-size:13px;color:var(--text-secondary);">ms</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">接入网关 P99 阈值</label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input class="form-input" value="200" type="number" style="flex:1;"> <span style="font-size:13px;color:var(--text-secondary);">ms</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">ASR/TTS P95 阈值</label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input class="form-input" value="800" type="number" style="flex:1;"> <span style="font-size:13px;color:var(--text-secondary);">ms</span>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label class="form-label">告警通知方式</label>
+        <div style="display:flex;gap:12px;font-size:13px;">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" checked> 站内通知</label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" checked> 企业微信</label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox"> 短信通知</label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox"> 邮件</label>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:24px;justify-content:flex-end;">
+        <a href="../../monitor.html" class="btn btn-outline">取消</a>
+        <button class="btn btn-primary" onclick="alert('告警规则已保存（演示）')">保存规则</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="../../shared.js"></script>
+</body>
+</html>

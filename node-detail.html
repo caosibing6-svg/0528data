@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>节点详情 · 调度资源监控 · 智能体数据运营平台</title>
+<link rel="stylesheet" href="../../shared.css">
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo"><h1>智能体运营平台</h1><p>Agent Operations Center</p></div>
+  <nav class="sidebar-nav">
+    <div class="nav-group-title">总览</div>
+    <a class="nav-item" href="../../overview.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>数据总览</a>
+    <div class="nav-group-title">运维监控</div>
+    <a class="nav-item active" href="../../monitor.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>调度资源监控</a>
+    <div class="nav-group-title">业务运营</div>
+    <a class="nav-item" href="../../multi-endpoint.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>多端业务数据</a>
+    <a class="nav-item" href="../../kb-ops.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>知识库运营</a>
+    <a class="nav-item" href="../../resource-cost.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>资源消耗统计</a>
+  </nav>
+  <div class="sidebar-footer">v1.0.0 · 智能体运营中心</div>
+</aside>
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-title">大模型 · 节点详情</div>
+    <div class="topbar-right">
+      <div class="topbar-time" id="topbarTime"></div>
+      <a href="../../monitor.html" class="btn btn-outline btn-sm">← 返回调度监控</a>
+    </div>
+  </header>
+  <div class="content page-enter">
+    <div style="margin-bottom:16px;">
+      <span class="badge badge-warning">耗时预警</span>
+      <span style="color:var(--text-secondary);font-size:13px;margin-left:8px;">大模型推理调用节点，当前 P95 超过阈值 3,000ms，推理集群 A 高负载</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;">
+      <div class="mini-stat"><div class="label">平均耗时</div><div class="value">2,840ms</div></div>
+      <div class="mini-stat"><div class="label">P50 耗时</div><div class="value">2,100ms</div></div>
+      <div class="mini-stat"><div class="label">P95 耗时</div><div class="value" style="color:var(--danger);">3,420ms</div></div>
+      <div class="mini-stat"><div class="label">P99 耗时</div><div class="value">4,560ms</div></div>
+      <div class="mini-stat"><div class="label">失败率</div><div class="value">0.15%</div></div>
+      <div class="mini-stat"><div class="label">超时率</div><div class="value">0.08%</div></div>
+    </div>
+    <div class="alert-item alert-warning" style="margin-bottom:20px;">
+      <div class="alert-content">
+        <div class="title">⚠ 优化建议</div>
+        <div class="desc">• 检查推理集群负载，GPU 利用率 92%<br>• 考虑启用多模型负载均衡分流<br>• 评估是否需要申请扩容（当前 P95 超阈值 14%）</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:20px;">
+      <button class="btn btn-primary" onclick="alert('跳转请求日志平台（演示）')">查看请求日志</button>
+      <a href="scale.html" class="btn btn-outline">申请扩容</a>
+    </div>
+  </div>
+</div>
+<script src="../../shared.js"></script>
+</body>
+</html>

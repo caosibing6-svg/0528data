@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>数据总览 · 智能体数据运营平台</title>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+
+<!-- ========== Sidebar ========== -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <h1>智能体运营平台</h1>
+    <p>Agent Operations Center</p>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-group-title">总览</div>
+    <a class="nav-item active" href="overview.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      数据总览
+    </a>
+    <div class="nav-group-title">运维监控</div>
+    <a class="nav-item" href="monitor.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      调度资源监控
+    </a>
+    <div class="nav-group-title">业务运营</div>
+    <a class="nav-item" href="multi-endpoint.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      多端业务数据
+    </a>
+    <a class="nav-item" href="kb-ops.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+      知识库运营
+    </a>
+    <a class="nav-item" href="resource-cost.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+      资源消耗统计
+    </a>
+  </nav>
+  <div class="sidebar-footer">v1.0.0 · 智能体运营中心</div>
+</aside>
+
+<!-- ========== Main ========== -->
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-title">数据总览</div>
+    <div class="topbar-right">
+      <div class="topbar-time" id="topbarTime"></div>
+      <div class="topbar-badge" onclick="showModal('alertModal')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <span class="dot"></span>
+      </div>
+    </div>
+  </header>
+
+  <div class="content page-enter">
+
+    <!-- ── 核心指标卡片 ── -->
+    <div class="grid-4" style="margin-bottom:20px;">
+      <div class="card">
+        <div class="card-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          服务在线率
+        </div>
+        <div class="card-value" style="color:var(--success);">99.87%</div>
+        <div class="card-change up">↑ 0.03% 较昨日</div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+          今日总接待量
+        </div>
+        <div class="card-value">12,847</div>
+        <div class="card-change up">↑ 8.2% 较昨日</div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+          知识库总调用
+        </div>
+        <div class="card-value">45,623</div>
+        <div class="card-change up">↑ 12.5% 较昨日</div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+          今日 Token 消耗
+        </div>
+        <div class="card-value">2.3M</div>
+        <div class="card-change down">↓ 3.1% 较昨日</div>
+      </div>
+    </div>
+
+    <!-- ── 趋势图 ── -->
+    <div class="grid-3" style="margin-bottom:20px;">
+      <div class="card">
+        <div class="card-title">链路平均耗时趋势 (ms)</div>
+        <div class="chart-container chart-sm" id="chart-latency"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">多端接待量对比</div>
+        <div class="chart-container chart-sm" id="chart-ep"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">知识库匹配成功率趋势</div>
+        <div class="chart-container chart-sm" id="chart-kb"></div>
+      </div>
+    </div>
+
+    <!-- ── 各端概览 + 告警 ── -->
+    <div class="grid-2" style="margin-bottom:20px;">
+      <div class="card">
+        <div class="card-title">各端业务核心指标</div>
+        <div class="grid-2" style="gap:10px;">
+          <div class="mini-stat"><div class="label">小程序 · 接待量</div><div class="value">6,832</div><div class="sub">会话成功率 94.2%</div></div>
+          <div class="mini-stat"><div class="label">机器人 · 接待量</div><div class="value">3,521</div><div class="sub">设备在线率 87.6%</div></div>
+          <div class="mini-stat"><div class="label">APP · 接待量</div><div class="value">1,894</div><div class="sub">会话成功率 91.8%</div></div>
+          <div class="mini-stat"><div class="label">H5 · 接待量</div><div class="value">600</div><div class="sub">会话成功率 88.5%</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">最新告警</div>
+        <div class="alert-list">
+          <div class="alert-item alert-danger">
+            <div class="alert-content">
+              <div class="title">模型调用节点 P95 耗时超过阈值</div>
+              <div class="desc">当前 P95: 3,420ms，阈值: 3,000ms</div>
+              <div class="time">2 分钟前</div>
+            </div>
+          </div>
+          <div class="alert-item alert-warning">
+            <div class="alert-content">
+              <div class="title">机器人端会话失败率上升</div>
+              <div class="desc">当前失败率 5.8%，较昨日上升 1.2%</div>
+              <div class="time">15 分钟前</div>
+            </div>
+          </div>
+          <div class="alert-item alert-info">
+            <div class="alert-content">
+              <div class="title">知识库数据文档匹配率偏低</div>
+              <div class="desc">数据文档匹配成功率 72.3%，建议优化检索策略</div>
+              <div class="time">1 小时前</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 快捷入口 ── -->
+    <div class="section-title">快捷导航</div>
+    <div class="grid-4">
+      <a href="monitor.html" class="card" style="text-decoration:none;text-align:center;padding:24px 20px;">
+        <div style="font-size:28px;margin-bottom:8px;">📡</div>
+        <div style="font-weight:700;font-size:14px;margin-bottom:4px;">调度资源监控</div>
+        <div style="font-size:12px;color:var(--text-secondary);">链路拓扑 · 节点耗时 · 算力</div>
+      </a>
+      <a href="multi-endpoint.html" class="card" style="text-decoration:none;text-align:center;padding:24px 20px;">
+        <div style="font-size:28px;margin-bottom:8px;">🖥️</div>
+        <div style="font-weight:700;font-size:14px;margin-bottom:4px;">多端业务数据</div>
+        <div style="font-size:12px;color:var(--text-secondary);">小程序 · 机器人 · APP · H5</div>
+      </a>
+      <a href="kb-ops.html" class="card" style="text-decoration:none;text-align:center;padding:24px 20px;">
+        <div style="font-size:28px;margin-bottom:8px;">📚</div>
+        <div style="font-weight:700;font-size:14px;margin-bottom:4px;">知识库运营</div>
+        <div style="font-size:12px;color:var(--text-secondary);">FAQ · QA 文档 · 数据文档</div>
+      </a>
+      <a href="resource-cost.html" class="card" style="text-decoration:none;text-align:center;padding:24px 20px;">
+        <div style="font-size:28px;margin-bottom:8px;">💰</div>
+        <div style="font-weight:700;font-size:14px;margin-bottom:4px;">资源消耗统计</div>
+        <div style="font-size:12px;color:var(--text-secondary);">Token · ASR · TTS · 成本</div>
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<!-- ========== Alert Modal ========== -->
+<div class="modal-overlay" id="alertModal">
+  <div class="modal" style="width:600px;">
+    <div class="modal-header">
+      <h3>告警管理中心</h3>
+      <button class="modal-close" onclick="closeModal('alertModal')">&times;</button>
+    </div>
+    <div class="modal-body" style="max-height:420px;overflow-y:auto;">
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <span class="badge badge-danger" style="padding:4px 10px;font-size:12px;">● 严重 2</span>
+        <span class="badge badge-warning" style="padding:4px 10px;font-size:12px;">● 警告 2</span>
+        <span class="badge badge-info" style="padding:4px 10px;font-size:12px;">● 提示 1</span>
+      </div>
+      <div class="alert-list">
+        <div class="alert-item alert-danger">
+          <div class="alert-content">
+            <div class="title">模型调用节点 P95 耗时超过阈值</div>
+            <div class="desc">当前 P95: 3,420ms，阈值: 3,000ms，持续超标 42 分钟</div>
+            <div class="time">2026-05-28 09:38 · <a href="monitor.html" style="font-size:11px;color:var(--primary);">→ 前往调度监控</a></div>
+          </div>
+        </div>
+        <div class="alert-item alert-danger">
+          <div class="alert-content">
+            <div class="title">高负载告警 · 大模型推理集群</div>
+            <div class="desc">GPU 利用率 92%（节点 model-a-01），建议扩容</div>
+            <div class="time">2026-05-28 09:15 · <a href="monitor.html" style="font-size:11px;color:var(--primary);">→ 申请扩容</a></div>
+          </div>
+        </div>
+        <div class="alert-item alert-warning">
+          <div class="alert-content">
+            <div class="title">机器人端会话失败率上升</div>
+            <div class="desc">当前失败率 5.8%，较昨日上升 1.2%</div>
+            <div class="time">2026-05-28 09:25 · <a href="multi-endpoint.html" style="font-size:11px;color:var(--primary);">→ 查看多端数据</a></div>
+          </div>
+        </div>
+        <div class="alert-item alert-warning">
+          <div class="alert-content">
+            <div class="title">H5 端接待量持续下降</div>
+            <div class="desc">近7日下降 15.3%，低于日均值 40%</div>
+            <div class="time">2026-05-28 08:00 · <a href="multi-endpoint.html" style="font-size:11px;color:var(--primary);">→ 查看 H5 数据</a></div>
+          </div>
+        </div>
+        <div class="alert-item alert-info">
+          <div class="alert-content">
+            <div class="title">知识库数据文档匹配率偏低</div>
+            <div class="desc">数据文档匹配成功率 72.3%，建议优化检索策略</div>
+            <div class="time">2026-05-28 08:40 · <a href="kb-ops.html" style="font-size:11px;color:var(--primary);">→ 前往知识库运营</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('alertModal')">关闭</button>
+      <button class="btn btn-outline" onclick="alert('告警设置（演示）')">告警设置</button>
+      <button class="btn btn-primary" onclick="alert('已全部标记已读（演示）'); closeModal('alertModal')">全部已读</button>
+    </div>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+createLineChart('chart-latency',
+  ['00:00','04:00','08:00','12:00','16:00','20:00'],
+  [{label:'链路耗时', data:[2450,2380,2680,3120,2840,2780]}]
+);
+createBarChart('chart-ep',
+  ['小程序','机器人','APP','H5'],
+  [{label:'接待量', data:[6832,3521,1894,600]}]
+);
+createLineChart('chart-kb',
+  ['周一','周二','周三','周四','周五','周六','周日'],
+  [
+    {label:'匹配率%', data:[84.2,84.8,85.1,85.6,86.0,86.3,86.7]},
+    {label:'召回率%', data:[78.5,79.2,79.8,80.1,80.6,81.0,81.5]}
+  ]
+);
+</script>
+</body>
+</html>

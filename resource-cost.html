@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>资源消耗统计 · 智能体数据运营平台</title>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+
+<!-- ========== Sidebar ========== -->
+<aside class="sidebar">
+  <div class="sidebar-logo"><h1>智能体运营平台</h1><p>Agent Operations Center</p></div>
+  <nav class="sidebar-nav">
+    <div class="nav-group-title">总览</div>
+    <a class="nav-item" href="overview.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>数据总览</a>
+    <div class="nav-group-title">运维监控</div>
+    <a class="nav-item" href="monitor.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>调度资源监控</a>
+    <div class="nav-group-title">业务运营</div>
+    <a class="nav-item" href="multi-endpoint.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>多端业务数据</a>
+    <a class="nav-item" href="kb-ops.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>知识库运营</a>
+    <a class="nav-item active" href="resource-cost.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>资源消耗统计</a>
+  </nav>
+  <div class="sidebar-footer">v1.0.0 · 智能体运营中心</div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-title">资源消耗统计</div>
+    <div class="topbar-right">
+      <div class="topbar-time" id="topbarTime"></div>
+      <div class="topbar-badge" onclick="showModal('alertModal')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <span class="dot"></span>
+      </div>
+    </div>
+  </header>
+
+  <div class="content page-enter">
+
+    <!-- Filter bar -->
+    <div class="filter-bar">
+      <select>
+        <option>今日</option><option>近7日</option><option>近30日</option>
+      </select>
+      <select>
+        <option>全部业务线</option><option>文旅业务</option><option>金融业务</option>
+      </select>
+      <select>
+        <option>全部接入端</option><option>小程序</option><option>机器人</option><option>APP</option><option>H5</option>
+      </select>
+      <select>
+        <option>全部知识库</option><option>FAQ 知识库</option><option>QA 文档库</option><option>数据文档库</option>
+      </select>
+      <button class="btn btn-outline" onclick="alert('消耗报表导出（演示）')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        导出报表
+      </button>
+      <button class="btn btn-outline" onclick="showModal('budgetModal')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        预算配置
+      </button>
+    </div>
+
+    <!-- ── 核心消耗卡片 ── -->
+    <div class="grid-4" style="margin-bottom:20px;">
+      <div class="card">
+        <div class="card-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          Token 消耗
+        </div>
+        <div class="card-value">2,345,678</div>
+        <div class="card-change down">↓ 3.1% 较昨日</div>
+        <div class="progress-bar" style="margin-top:12px;"><div class="progress-fill" style="width:68%;background:var(--primary);"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-top:4px;"><span>月度预算使用 68%</span><span>2.3M / 3.4M</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/></svg>
+          ASR 调用次数
+        </div>
+        <div class="card-value">34,521</div>
+        <div class="card-change up">↑ 5.8% 较昨日</div>
+        <div class="progress-bar" style="margin-top:12px;"><div class="progress-fill" style="width:52%;background:#8B5CF6;"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-top:4px;"><span>月度预算使用 52%</span><span>34.5K / 66K</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg>
+          TTS 调用次数
+        </div>
+        <div class="card-value">28,934</div>
+        <div class="card-change up">↑ 4.2% 较昨日</div>
+        <div class="progress-bar" style="margin-top:12px;"><div class="progress-fill" style="width:45%;background:#06B6D4;"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-top:4px;"><span>月度预算使用 45%</span><span>28.9K / 64K</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+          预估日成本
+        </div>
+        <div class="card-value" style="color:var(--warning);">¥ 8,456</div>
+        <div class="card-change up">↑ 2.3% 较昨日</div>
+        <div class="progress-bar" style="margin-top:12px;"><div class="progress-fill" style="width:73%;background:linear-gradient(90deg,#10B981,#F59E0B);"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-top:4px;"><span>月度预算使用 73%</span><span>¥8.4K / ¥11.6K</span></div>
+      </div>
+    </div>
+
+    <!-- ── 趋势图 + 各端占比 ── -->
+    <div class="grid-2" style="margin-bottom:20px;">
+      <div class="card">
+        <div class="card-title">资源消耗趋势 · 近7天（Token万 / ASR百 / TTS百）</div>
+        <div class="chart-container" id="chart-cost-trend"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">各端资源消耗占比（预估成本）</div>
+        <div id="donut-cost" style="height:240px;display:flex;align-items:center;"></div>
+      </div>
+    </div>
+
+    <!-- ── 按接入端明细 ── -->
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-title">按接入端 · 资源消耗明细</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>接入端</th><th>Token 消耗</th><th>Token/会话均值</th><th>ASR 调用</th><th>TTS 调用</th><th>预估成本</th><th>占总量比</th><th>同比</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>小程序</strong></td><td>1,023,456</td><td>226</td><td>15,230</td><td>8,920</td><td><strong>¥ 3,680</strong></td><td>43.5%</td><td style="color:var(--success);">-1.2%</td></tr>
+            <tr><td><strong>机器人</strong></td><td>845,230</td><td>401</td><td>12,450</td><td>14,560</td><td><strong>¥ 3,120</strong></td><td>36.0%</td><td style="color:var(--danger);">+8.5%</td></tr>
+            <tr><td><strong>APP</strong></td><td>324,567</td><td>258</td><td>4,890</td><td>3,450</td><td><strong>¥ 1,210</strong></td><td>13.8%</td><td style="color:var(--success);">-3.4%</td></tr>
+            <tr><td><strong>H5</strong></td><td>152,425</td><td>363</td><td>1,951</td><td>2,004</td><td><strong>¥ 446</strong></td><td>6.5%</td><td style="color:var(--danger);">+12.1%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── 按知识库维度 ── -->
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-title">按知识库类型 · Token 消耗分析</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>知识库类型</th><th>关联会话数</th><th>Token 消耗</th><th>占总 Token 比</th><th>匹配成功率</th><th>平均多轮对话数</th><th>成本效率</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>FAQ 数据</td><td>18,942</td><td>682,450</td><td>29.1%</td><td><span class="badge badge-success">94.2%</span></td><td>1.2</td><td><span class="badge badge-success">高效</span></td></tr>
+            <tr><td>QA 文档</td><td>15,680</td><td>890,320</td><td>38.0%</td><td><span class="badge badge-success">89.2%</span></td><td>1.8</td><td><span class="badge badge-success">良好</span></td></tr>
+            <tr><td>数据文档（RAG）</td><td>8,240</td><td>534,800</td><td>22.8%</td><td><span class="badge badge-warning">72.3%</span></td><td>3.4</td><td><span class="badge badge-warning">待优化</span></td></tr>
+            <tr><td>无命中（托底）</td><td>4,120</td><td>238,108</td><td>10.1%</td><td><span class="badge badge-danger">—</span></td><td>4.8</td><td><span class="badge badge-danger">低效</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── 联动分析告警 ── -->
+    <div class="card">
+      <div class="card-title">成本 - 业务渠道 - 知识库质量 · 联动分析</div>
+      <div class="alert-list" style="margin-top:8px;">
+        <div class="alert-item alert-danger">
+          <div class="alert-content">
+            <div class="title">⚠ 机器人端 Token 消耗与接待量占比失衡</div>
+            <div class="desc">机器人端接待量占比 27.4%，但 Token 消耗占比高达 36.0%（Token/会话均值 401，是小程序的 1.78 倍）。根因分析：该端知识库匹配成功率仅 82.1%，导致多轮对话显著增加，推高 Token 成本。<strong>建议：优化机器人端知识库内容，重点迭代低命中 QA。</strong></div>
+          </div>
+        </div>
+        <div class="alert-item alert-warning">
+          <div class="alert-content">
+            <div class="title">⚠ 数据文档（RAG）低召回率推高成本</div>
+            <div class="desc">RAG 知识库召回率仅 72.3%，平均多轮对话数 3.4（FAQ 的 2.8 倍），单次会话 Token 消耗显著偏高。<strong>建议：优化数据文档质量与检索策略，提升文档相关性得分。</strong></div>
+          </div>
+        </div>
+        <div class="alert-item alert-info">
+          <div class="alert-content">
+            <div class="title">✅ 小程序端资源效率最优</div>
+            <div class="desc">小程序端 Token/会话均值 226，FAQ 匹配成功率 91.2%，多轮对话比例最低。<strong>建议：将小程序端运营经验复制到其他端，重点优化知识库质量。</strong></div>
+          </div>
+        </div>
+        <div class="alert-item alert-warning">
+          <div class="alert-content">
+            <div class="title">⚠ H5 端 ASR/TTS 消耗比例偏高</div>
+            <div class="desc">H5 端接待量占比 4.7%，但 ASR+TTS 消耗占比 5.7%，语音交互比例异常偏高。<strong>建议：评估 H5 端语音交互引导策略，考虑优化为文本优先交互。</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ========== Alert Modal ========== -->
+<div class="modal-overlay" id="alertModal">
+  <div class="modal" style="width:560px;">
+    <div class="modal-header"><h3>告警管理</h3><button class="modal-close" onclick="closeModal('alertModal')">&times;</button></div>
+    <div class="modal-body"><div class="alert-list">
+      <div class="alert-item alert-danger"><div class="alert-content"><div class="title">机器人端 Token 消耗异常偏高</div><div class="desc">消耗占比 36%，高于接待量占比 27.4%</div><div class="time">2026-05-28 09:30 · <button class="btn btn-sm btn-outline" onclick="alert('查看详细分析（演示）')">查看分析</button></div></div></div>
+      <div class="alert-item alert-warning"><div class="alert-content"><div class="title">月度预估成本超预算 73%</div><div class="desc">当前趋势若持续，月末可能超预算 ¥1,200</div><div class="time">2026-05-28 00:00 · <button class="btn btn-sm btn-outline" onclick="showModal('budgetModal')">调整预算</button></div></div></div>
+    </div></div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('alertModal')">关闭</button><button class="btn btn-primary" onclick="alert('已全部标记已读（演示）')">全部已读</button></div>
+  </div>
+</div>
+
+<!-- ========== 预算配置 Modal ========== -->
+<div class="modal-overlay" id="budgetModal">
+  <div class="modal" style="width:560px;">
+    <div class="modal-header"><h3>资源消耗预算配置</h3><button class="modal-close" onclick="closeModal('budgetModal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="alert-item alert-info" style="margin-bottom:16px;">
+        <div class="alert-content">
+          <div class="title">当前月度预算使用情况</div>
+          <div class="desc">Token: 68% · ASR: 52% · TTS: 45% · 综合成本: 73%</div>
+        </div>
+      </div>
+
+      <div class="section-title" style="font-size:13px;margin-bottom:12px;">月度用量预算</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Token 月度上限</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input class="form-input" type="number" value="3400000" style="flex:1;">
+            <span style="font-size:12px;color:var(--text-secondary);">tokens</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">ASR 月度上限</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input class="form-input" type="number" value="66000" style="flex:1;">
+            <span style="font-size:12px;color:var(--text-secondary);">次</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">TTS 月度上限</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input class="form-input" type="number" value="64000" style="flex:1;">
+            <span style="font-size:12px;color:var(--text-secondary);">次</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">月度成本上限（¥）</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input class="form-input" type="number" value="11600" style="flex:1;">
+            <span style="font-size:12px;color:var(--text-secondary);">元</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title" style="font-size:13px;margin-bottom:12px;">告警阈值设置</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">成本告警阈值</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input class="form-input" type="number" value="80" style="flex:1;">
+            <span style="font-size:12px;color:var(--text-secondary);">% 时告警</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">强制限流阈值</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input class="form-input" type="number" value="95" style="flex:1;">
+            <span style="font-size:12px;color:var(--text-secondary);">% 时限流</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:0;">
+        <label class="form-label">告警通知方式</label>
+        <div style="display:flex;gap:12px;font-size:13px;flex-wrap:wrap;">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" checked> 站内通知</label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" checked> 企业微信</label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox"> 短信</label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox"> 邮件</label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('budgetModal')">取消</button>
+      <button class="btn btn-primary" onclick="alert('预算配置已保存（演示）'); closeModal('budgetModal')">保存配置</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 成本明细 Modal ========== -->
+<div class="modal-overlay" id="costDetailModal">
+  <div class="modal" style="width:600px;">
+    <div class="modal-header"><h3 id="costDetailTitle">成本明细</h3><button class="modal-close" onclick="closeModal('costDetailModal')">&times;</button></div>
+    <div class="modal-body" id="costDetailBody" style="max-height:70vh;overflow-y:auto;"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('costDetailModal')">关闭</button>
+      <button class="btn btn-primary" onclick="alert('导出明细（演示）')">导出明细</button>
+    </div>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+createLineChart('chart-cost-trend',
+  ['5/22','5/23','5/24','5/25','5/26','5/27','5/28'],
+  [
+    {label:'Token(万)', data:[245,238,252,248,242,239,234]},
+    {label:'ASR(百)',   data:[310,298,325,315,308,335,345]},
+    {label:'TTS(百)',   data:[260,255,270,278,282,290,289]}
+  ]
+);
+createDonutChart('donut-cost',
+  [3680, 3120, 1210, 446],
+  ['小程序 ¥3,680','机器人 ¥3,120','APP ¥1,210','H5 ¥446']
+);
+</script>
+</body>
+</html>

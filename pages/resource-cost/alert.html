@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>告警管理 · 资源消耗统计 · 智能体数据运营平台</title>
+<link rel="stylesheet" href="../../shared.css">
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo"><h1>智能体运营平台</h1><p>Agent Operations Center</p></div>
+  <nav class="sidebar-nav">
+    <div class="nav-group-title">总览</div>
+    <a class="nav-item" href="../../overview.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>数据总览</a>
+    <div class="nav-group-title">运维监控</div>
+    <a class="nav-item" href="../../monitor.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>调度资源监控</a>
+    <div class="nav-group-title">业务运营</div>
+    <a class="nav-item" href="../../multi-endpoint.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>多端业务数据</a>
+    <a class="nav-item" href="../../kb-ops.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>知识库运营</a>
+    <a class="nav-item active" href="../../resource-cost.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>资源消耗统计</a>
+  </nav>
+  <div class="sidebar-footer">v1.0.0 · 智能体运营中心</div>
+</aside>
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-title">告警管理</div>
+    <div class="topbar-right">
+      <div class="topbar-time" id="topbarTime"></div>
+      <a href="../../resource-cost.html" class="btn btn-outline btn-sm">← 返回资源消耗统计</a>
+    </div>
+  </header>
+  <div class="content page-enter">
+    <div class="alert-list">
+      <div class="alert-item alert-danger">
+        <div class="alert-content">
+          <div class="title">机器人端 Token 消耗异常偏高</div>
+          <div class="desc">消耗占比 36%，高于接待量占比 27.4%</div>
+          <div class="time">2026-05-28 09:30 · <button class="btn btn-sm btn-outline" onclick="alert('查看详细分析（演示）')">查看分析</button></div>
+        </div>
+      </div>
+      <div class="alert-item alert-warning">
+        <div class="alert-content">
+          <div class="title">月度预估成本超预算 73%</div>
+          <div class="desc">当前趋势若持续，月末可能超预算 ¥1,200</div>
+          <div class="time">2026-05-28 00:00 · <a href="budget.html" style="font-size:11px;color:var(--primary);">调整预算</a></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:20px;justify-content:flex-end;">
+      <button class="btn btn-primary" onclick="alert('已全部标记已读（演示）')">全部已读</button>
+    </div>
+  </div>
+</div>
+<script src="../../shared.js"></script>
+</body>
+</html>

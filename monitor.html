@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>调度资源监控 · 智能体数据运营平台</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+.node-detail-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.resource-card { background:var(--card-bg); backdrop-filter:var(--glass); border:1px solid var(--card-border); border-radius:var(--radius); padding:18px; box-shadow:var(--shadow); }
+.resource-card .rc-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+.resource-card .rc-title { font-size:12px; color:var(--text-secondary); font-weight:500; }
+.resource-card .rc-value { font-size:26px; font-weight:700; }
+.resource-card .rc-sub { font-size:11px; color:var(--text-muted); margin-top:4px; }
+.gauge-wrap { display:flex; align-items:center; gap:16px; }
+.gauge-icon { width:42px; height:42px; border-radius:10px; display:flex; align-items:center; justify-content:center; }
+.compute-table-wrap { margin-top:12px; max-height:280px; overflow-y:auto; }
+.latency-summary { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:20px; }
+.ls-item { background:var(--card-bg); backdrop-filter:var(--glass); border:1px solid var(--card-border); border-radius:10px; padding:14px; box-shadow:var(--shadow); text-align:center; }
+.ls-item .node { font-size:11px; color:var(--text-secondary); margin-bottom:6px; }
+.ls-item .avg { font-size:20px; font-weight:700; }
+.ls-item .p95 { font-size:11px; margin-top:4px; }
+.tag-chip { display:inline-block; padding:2px 8px; border-radius:4px; font-size:11px; background:rgba(59,130,246,0.08); color:#2563EB; }
+.expand-row td { background:rgba(59,130,246,0.02) !important; }
+.sparkline-cell { display:flex; align-items:center; gap:6px; }
+.alert-rule-item { display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid rgba(0,0,0,0.04); font-size:13px; }
+.alert-rule-item:last-child { border-bottom:none; }
+.topo-legend { display:flex; align-items:center; gap:16px; font-size:11px; color:var(--text-muted); margin-top:8px; justify-content:center; }
+</style>
+</head>
+<body>
+
+<!-- ========== Sidebar ========== -->
+<aside class="sidebar">
+  <div class="sidebar-logo"><h1>智能体运营平台</h1><p>Agent Operations Center</p></div>
+  <nav class="sidebar-nav">
+    <div class="nav-group-title">总览</div>
+    <a class="nav-item" href="overview.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>数据总览</a>
+    <div class="nav-group-title">运维监控</div>
+    <a class="nav-item active" href="monitor.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>调度资源监控</a>
+    <div class="nav-group-title">业务运营</div>
+    <a class="nav-item" href="multi-endpoint.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>多端业务数据</a>
+    <a class="nav-item" href="kb-ops.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>知识库运营</a>
+    <a class="nav-item" href="resource-cost.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>资源消耗统计</a>
+  </nav>
+  <div class="sidebar-footer">v1.0.0 · 智能体运营中心</div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-title">调度资源监控</div>
+    <div class="topbar-right">
+      <div class="topbar-time" id="topbarTime"></div>
+      <div class="topbar-badge" onclick="showModal('alertModal')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <span class="dot"></span>
+      </div>
+    </div>
+  </header>
+
+  <div class="content page-enter">
+
+    <!-- Tab bar -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('topology',this)">链路拓扑</button>
+      <button class="tab-btn" onclick="switchTab('latency',this)">节点耗时明细</button>
+      <button class="tab-btn" onclick="switchTab('compute',this)">算力消耗监控</button>
+    </div>
+
+    <!-- ======= TAB: topology ======= -->
+    <div id="tab-topology">
+
+      <!-- Topology map -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-title">请求链路拓扑 · 节点实时状态（点击节点查看详情）</div>
+        <div class="topology">
+          <div class="topo-node" onclick="showNodeDetail('user')">
+            <div class="node-icon normal"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+            <div class="node-label">用户端</div>
+            <div class="node-time">—</div>
+          </div>
+          <div class="topo-arrow"><svg width="28" height="20" viewBox="0 0 28 20"><path d="M0 10 L22 10 M18 5 L24 10 L18 15" stroke="#94A3B8" stroke-width="1.5" fill="none" stroke-dasharray="4 3"/></svg></div>
+          <div class="topo-node" onclick="showNodeDetail('gateway')">
+            <div class="node-icon normal"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="6" y1="10" x2="6" y2="14"/><line x1="10" y1="10" x2="10" y2="14"/></svg></div>
+            <div class="node-label">接入网关</div>
+            <div class="node-time">Avg 12ms</div>
+          </div>
+          <div class="topo-arrow"><svg width="28" height="20" viewBox="0 0 28 20"><path d="M0 10 L22 10 M18 5 L24 10 L18 15" stroke="#94A3B8" stroke-width="1.5" fill="none" stroke-dasharray="4 3"/></svg></div>
+          <div class="topo-node" onclick="showNodeDetail('dispatch')">
+            <div class="node-icon normal"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg></div>
+            <div class="node-label">调度服务</div>
+            <div class="node-time">Avg 8ms</div>
+          </div>
+          <div class="topo-arrow"><svg width="28" height="20" viewBox="0 0 28 20"><path d="M0 10 L22 10 M18 5 L24 10 L18 15" stroke="#94A3B8" stroke-width="1.5" fill="none" stroke-dasharray="4 3"/></svg></div>
+          <div class="topo-node" onclick="showNodeDetail('model')">
+            <div class="node-icon warning"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+            <div class="node-label">大模型</div>
+            <div class="node-time warn">Avg 2,840ms ⚠</div>
+          </div>
+          <div class="topo-arrow"><svg width="28" height="20" viewBox="0 0 28 20"><path d="M0 10 L22 10 M18 5 L24 10 L18 15" stroke="#94A3B8" stroke-width="1.5" fill="none" stroke-dasharray="4 3"/></svg></div>
+          <div class="topo-node" onclick="showNodeDetail('kb')">
+            <div class="node-icon normal"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></div>
+            <div class="node-label">知识库</div>
+            <div class="node-time">Avg 156ms</div>
+          </div>
+          <div class="topo-arrow"><svg width="28" height="20" viewBox="0 0 28 20"><path d="M0 10 L22 10 M18 5 L24 10 L18 15" stroke="#94A3B8" stroke-width="1.5" fill="none" stroke-dasharray="4 3"/></svg></div>
+          <div class="topo-node" onclick="showNodeDetail('asr')">
+            <div class="node-icon normal"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#EC4899" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></div>
+            <div class="node-label">ASR/TTS</div>
+            <div class="node-time">Avg 320ms</div>
+          </div>
+        </div>
+        <div class="topo-legend">
+          <span><span style="color:var(--success);">●</span> 正常</span>
+          <span><span style="color:var(--warning);">●</span> 耗时预警（闪烁）</span>
+          <span><span style="color:var(--danger);">●</span> 异常</span>
+          <span style="color:var(--primary);">点击任意节点查看详情 →</span>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-title">各节点耗时分布 (P50 vs P95)</div>
+          <div class="chart-container chart-sm" id="chart-node-bar"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">TOP 10 慢请求排行</div>
+          <div id="slow-list" style="max-height:200px;overflow-y:auto;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div class="card-title" style="margin-bottom:0;">节点汇总明细</div>
+          <div class="filter-bar" style="margin-bottom:0;">
+            <select><option>全部时间</option><option>最近1小时</option><option>最近6小时</option><option>今日</option></select>
+            <button class="btn btn-outline btn-sm" onclick="alert('导出监控报告（演示）')">导出报告</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>节点</th><th>平均耗时</th><th>P50</th><th>P95</th><th>P99</th><th>失败率</th><th>超时率</th><th>请求量</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr><td><strong>接入网关</strong></td><td>12ms</td><td>8ms</td><td>15ms</td><td>22ms</td><td>0.01%</td><td>0.00%</td><td>48,230</td><td><span class="badge badge-success">正常</span></td><td><button class="btn btn-sm btn-outline" onclick="showNodeDetail('gateway')">详情</button></td></tr>
+              <tr><td><strong>调度服务</strong></td><td>8ms</td><td>6ms</td><td>12ms</td><td>18ms</td><td>0.02%</td><td>0.01%</td><td>47,980</td><td><span class="badge badge-success">正常</span></td><td><button class="btn btn-sm btn-outline" onclick="showNodeDetail('dispatch')">详情</button></td></tr>
+              <tr><td><strong>大模型</strong></td><td>2,840ms</td><td>2,100ms</td><td>3,420ms</td><td>4,560ms</td><td>0.15%</td><td>0.08%</td><td>46,512</td><td><span class="badge badge-warning">预警</span></td><td><button class="btn btn-sm btn-outline" onclick="showNodeDetail('model')">详情</button></td></tr>
+              <tr><td><strong>知识库</strong></td><td>156ms</td><td>120ms</td><td>210ms</td><td>340ms</td><td>0.05%</td><td>0.02%</td><td>42,100</td><td><span class="badge badge-success">正常</span></td><td><button class="btn btn-sm btn-outline" onclick="showNodeDetail('kb')">详情</button></td></tr>
+              <tr><td><strong>ASR/TTS</strong></td><td>320ms</td><td>240ms</td><td>480ms</td><td>720ms</td><td>0.12%</td><td>0.05%</td><td>18,340</td><td><span class="badge badge-success">正常</span></td><td><button class="btn btn-sm btn-outline" onclick="showNodeDetail('asr')">详情</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= TAB: latency ======= -->
+    <div id="tab-latency" style="display:none;">
+
+      <!-- 顶部筛选 -->
+      <div class="filter-bar" style="margin-bottom:16px;">
+        <select id="latencyNodeFilter">
+          <option value="all">全部节点</option>
+          <option value="gateway">接入网关</option>
+          <option value="dispatch">调度服务</option>
+          <option value="model">大模型</option>
+          <option value="kb">知识库</option>
+          <option value="asr">ASR/TTS</option>
+        </select>
+        <select id="latencyTimeRange">
+          <option>最近24小时</option>
+          <option>最近7天</option>
+          <option>最近30天</option>
+          <option>自定义</option>
+        </select>
+        <select>
+          <option>全部接入端</option>
+          <option>小程序</option>
+          <option>机器人</option>
+          <option>APP</option>
+          <option>H5</option>
+        </select>
+        <button class="btn btn-outline btn-sm" onclick="alert('导出耗时明细（演示）')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          导出明细
+        </button>
+      </div>
+
+      <!-- 5个节点快速预览卡 -->
+      <div class="latency-summary">
+        <div class="ls-item">
+          <div class="node">接入网关</div>
+          <div class="avg">12ms</div>
+          <div class="p95" style="color:var(--success);">P95: 15ms ✓</div>
+          <div style="font-size:10px;color:var(--text-muted);margin-top:4px;">阈值 200ms</div>
+        </div>
+        <div class="ls-item">
+          <div class="node">调度服务</div>
+          <div class="avg">8ms</div>
+          <div class="p95" style="color:var(--success);">P95: 12ms ✓</div>
+          <div style="font-size:10px;color:var(--text-muted);margin-top:4px;">阈值 100ms</div>
+        </div>
+        <div class="ls-item" style="border-color:rgba(245,158,11,0.3);background:rgba(245,158,11,0.03);">
+          <div class="node" style="color:var(--warning);">大模型 ⚠</div>
+          <div class="avg" style="color:var(--warning);">2,840ms</div>
+          <div class="p95" style="color:var(--danger);">P95: 3,420ms ✗</div>
+          <div style="font-size:10px;color:var(--warning);margin-top:4px;">超阈值 3,000ms</div>
+        </div>
+        <div class="ls-item">
+          <div class="node">知识库</div>
+          <div class="avg">156ms</div>
+          <div class="p95" style="color:var(--success);">P95: 210ms ✓</div>
+          <div style="font-size:10px;color:var(--text-muted);margin-top:4px;">阈值 500ms</div>
+        </div>
+        <div class="ls-item">
+          <div class="node">ASR/TTS</div>
+          <div class="avg">320ms</div>
+          <div class="p95" style="color:var(--success);">P95: 480ms ✓</div>
+          <div style="font-size:10px;color:var(--text-muted);margin-top:4px;">阈值 800ms</div>
+        </div>
+      </div>
+
+      <!-- 耗时趋势图 -->
+      <div class="grid-2" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-title">各节点耗时趋势 · 最近24小时（均值）</div>
+          <div class="chart-container" id="chart-latency-24h"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">大模型节点 P50 / P95 / P99 趋势</div>
+          <div class="chart-container" id="chart-model-percentile"></div>
+        </div>
+      </div>
+
+      <!-- 耗时分布 + 同环比 + 规则 -->
+      <div class="grid-3" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-title">节点耗时占比</div>
+          <div id="donut-latency"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">同比 / 环比变化</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>节点</th><th>同比(周)</th><th>环比(日)</th><th>趋势</th></tr></thead>
+              <tbody>
+                <tr><td>接入网关</td><td><span class="badge badge-success">-5.2%</span></td><td><span class="badge badge-success">-1.3%</span></td><td style="color:var(--success);">↓ 改善</td></tr>
+                <tr><td>调度服务</td><td><span class="badge badge-success">-8.1%</span></td><td><span class="badge badge-success">-2.0%</span></td><td style="color:var(--success);">↓ 改善</td></tr>
+                <tr><td>大模型</td><td><span class="badge badge-danger">+12.4%</span></td><td><span class="badge badge-danger">+5.6%</span></td><td style="color:var(--danger);">↑ 恶化</td></tr>
+                <tr><td>知识库</td><td><span class="badge badge-success">-3.7%</span></td><td><span class="badge badge-warning">+0.8%</span></td><td style="color:var(--warning);">~ 稳定</td></tr>
+                <tr><td>ASR/TTS</td><td><span class="badge badge-success">-6.3%</span></td><td><span class="badge badge-success">-1.5%</span></td><td style="color:var(--success);">↓ 改善</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">耗时告警规则</div>
+          <div>
+            <div class="alert-rule-item">
+              <span>模型调用 P95</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="badge badge-warning">&gt; 3,000ms</span>
+                <span style="width:6px;height:6px;border-radius:50%;background:var(--danger);display:inline-block;"></span>
+              </div>
+            </div>
+            <div class="alert-rule-item">
+              <span>知识库检索 P95</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="badge badge-warning">&gt; 500ms</span>
+                <span style="width:6px;height:6px;border-radius:50%;background:var(--success);display:inline-block;"></span>
+              </div>
+            </div>
+            <div class="alert-rule-item">
+              <span>网关 P99</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="badge badge-warning">&gt; 200ms</span>
+                <span style="width:6px;height:6px;border-radius:50%;background:var(--success);display:inline-block;"></span>
+              </div>
+            </div>
+            <div class="alert-rule-item">
+              <span>ASR/TTS P95</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="badge badge-warning">&gt; 800ms</span>
+                <span style="width:6px;height:6px;border-radius:50%;background:var(--success);display:inline-block;"></span>
+              </div>
+            </div>
+            <div class="alert-rule-item">
+              <span>调度服务 P95</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="badge badge-warning">&gt; 100ms</span>
+                <span style="width:6px;height:6px;border-radius:50%;background:var(--success);display:inline-block;"></span>
+              </div>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:8px;">
+              <button class="btn btn-outline btn-sm" style="flex:1;" onclick="showModal('alertRuleModal')">编辑规则</button>
+              <button class="btn btn-primary btn-sm" style="flex:1;" onclick="showModal('alertModal')">查看告警</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 请求明细表 -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div class="card-title" style="margin-bottom:0;">节点耗时明细记录</div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select style="padding:5px 10px;border:1px solid rgba(0,0,0,0.1);border-radius:6px;font-size:12px;">
+              <option>全部节点</option><option>大模型</option><option>知识库</option><option>ASR/TTS</option>
+            </select>
+            <select style="padding:5px 10px;border:1px solid rgba(0,0,0,0.1);border-radius:6px;font-size:12px;">
+              <option>按耗时排序</option><option>按时间排序</option><option>只看异常</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>请求ID</th><th>节点</th><th>业务场景</th><th>接入端</th><th>耗时</th><th>分位</th><th>状态码</th><th>时间</th><th>操作</th></tr>
+            </thead>
+            <tbody id="latency-detail-tbody">
+              <tr><td><code style="font-size:11px;">req_8a3f2</code></td><td><span class="tag-chip" style="background:rgba(239,68,68,0.08);color:#DC2626;">大模型</span></td><td>文旅咨询</td><td>小程序</td><td style="font-weight:700;color:var(--danger);">4,560ms</td><td><span class="badge badge-danger">P99+</span></td><td><span class="badge badge-success">200</span></td><td>09:38:12</td><td><button class="btn btn-sm btn-outline" onclick="showRequestDetail('req_8a3f2')">溯源</button></td></tr>
+              <tr><td><code style="font-size:11px;">req_7b1c9</code></td><td><span class="tag-chip" style="background:rgba(239,68,68,0.08);color:#DC2626;">大模型</span></td><td>金融问答</td><td>APP</td><td style="font-weight:700;color:var(--danger);">4,320ms</td><td><span class="badge badge-danger">P99+</span></td><td><span class="badge badge-success">200</span></td><td>09:35:54</td><td><button class="btn btn-sm btn-outline" onclick="showRequestDetail('req_7b1c9')">溯源</button></td></tr>
+              <tr><td><code style="font-size:11px;">req_9d4e1</code></td><td><span class="tag-chip" style="background:rgba(239,68,68,0.08);color:#DC2626;">大模型</span></td><td>通用对话</td><td>机器人</td><td style="font-weight:700;color:var(--danger);">4,180ms</td><td><span class="badge badge-danger">P99+</span></td><td><span class="badge badge-success">200</span></td><td>09:33:21</td><td><button class="btn btn-sm btn-outline" onclick="showRequestDetail('req_9d4e1')">溯源</button></td></tr>
+              <tr><td><code style="font-size:11px;">req_2f8a3</code></td><td><span class="tag-chip" style="background:rgba(6,182,212,0.08);color:#0891B2;">知识库</span></td><td>文档检索</td><td>小程序</td><td style="font-weight:700;color:var(--warning);">1,240ms</td><td><span class="badge badge-warning">P99</span></td><td><span class="badge badge-success">200</span></td><td>09:31:08</td><td><button class="btn btn-sm btn-outline" onclick="showRequestDetail('req_2f8a3')">溯源</button></td></tr>
+              <tr><td><code style="font-size:11px;">req_5c7b2</code></td><td><span class="tag-chip" style="background:rgba(236,72,153,0.08);color:#DB2777;">ASR/TTS</span></td><td>语音交互</td><td>机器人</td><td style="font-weight:700;color:var(--warning);">980ms</td><td><span class="badge badge-warning">P98</span></td><td><span class="badge badge-success">200</span></td><td>09:28:45</td><td><button class="btn btn-sm btn-outline" onclick="showRequestDetail('req_5c7b2')">溯源</button></td></tr>
+              <tr><td><code style="font-size:11px;">req_1a6d8</code></td><td><span class="tag-chip" style="background:rgba(239,68,68,0.08);color:#DC2626;">大模型</span></td><td>文旅咨询</td><td>H5</td><td style="font-weight:700;color:var(--danger);">3,890ms</td><td><span class="badge badge-danger">P99+</span></td><td><span class="badge badge-success">200</span></td><td>09:26:32</td><td><button class="btn btn-sm btn-outline" onclick="showRequestDetail('req_1a6d8')">溯源</button></td></tr>
+              <tr><td><code style="font-size:11px;">req_4e2f7</code></td><td><span class="tag-chip" style="background:rgba(6,182,212,0.08);color:#0891B2;">知识库</span></td><td>FAQ匹配</td><td>APP</td><td style="font-weight:700;color:var(--warning);">890ms</td><td><span class="badge badge-warning">P98</span></td><td><span class="badge badge-success">200</span></td><td>09:24:18</td><td><button class="btn btn-sm btn-outline" onclick="showRequestDetail('req_4e2f7')">溯源</button></td></tr>
+              <tr><td><code style="font-size:11px;">req_3f7e4</code></td><td><span class="tag-chip" style="background:rgba(6,182,212,0.08);color:#0891B2;">知识库</span></td><td>RAG检索</td><td>小程序</td><td style="font-weight:700;color:var(--warning);">780ms</td><td><span class="badge badge-warning">P97</span></td><td><span class="badge badge-success">200</span></td><td>09:22:05</td><td><button class="btn btn-sm btn-outline" onclick="showRequestDetail('req_3f7e4')">溯源</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:12px;color:var(--text-muted);">
+          <span>共 <strong>1,284</strong> 条记录 · 仅显示 P95 以上耗时</span>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-outline btn-sm">上一页</button>
+            <button class="btn btn-primary btn-sm">下一页</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= TAB: compute ======= -->
+    <div id="tab-compute" style="display:none;">
+
+      <!-- 筛选 -->
+      <div class="filter-bar" style="margin-bottom:16px;">
+        <select>
+          <option>全部服务器组</option>
+          <option>模型推理集群 A</option>
+          <option>模型推理集群 B</option>
+          <option>网关集群</option>
+          <option>知识库集群</option>
+        </select>
+        <select>
+          <option>最近24小时</option>
+          <option>最近7天</option>
+          <option>最近30天</option>
+        </select>
+        <button class="btn btn-outline btn-sm" onclick="showModal('scaleModal')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          扩容申请
+        </button>
+        <button class="btn btn-outline btn-sm" onclick="alert('导出算力报告（演示）')">导出报告</button>
+      </div>
+
+      <!-- 4核心指标卡 -->
+      <div class="grid-4" style="margin-bottom:20px;">
+        <div class="resource-card">
+          <div class="rc-header">
+            <div class="rc-title">GPU 利用率</div>
+            <div class="gauge-icon" style="background:rgba(245,158,11,0.1);">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </div>
+          </div>
+          <div class="rc-value" style="color:var(--warning);">78.3%</div>
+          <div class="progress-bar" style="margin:10px 0;"><div class="progress-fill" style="width:78.3%;background:linear-gradient(90deg,#10B981,#F59E0B);"></div></div>
+          <div class="rc-sub">峰值 92% · 推理集群 A 高负载</div>
+        </div>
+        <div class="resource-card">
+          <div class="rc-header">
+            <div class="rc-title">CPU 利用率</div>
+            <div class="gauge-icon" style="background:rgba(59,130,246,0.1);">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="2" x2="9" y2="4"/><line x1="15" y1="2" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="22"/><line x1="15" y1="20" x2="15" y2="22"/><line x1="2" y1="9" x2="4" y2="9"/><line x1="2" y1="15" x2="4" y2="15"/><line x1="20" y1="9" x2="22" y2="9"/><line x1="20" y1="15" x2="22" y2="15"/></svg>
+            </div>
+          </div>
+          <div class="rc-value" style="color:var(--primary);">42.6%</div>
+          <div class="progress-bar" style="margin:10px 0;"><div class="progress-fill" style="width:42.6%;background:var(--primary);"></div></div>
+          <div class="rc-sub">均衡 · 网关 & 调度服务</div>
+        </div>
+        <div class="resource-card">
+          <div class="rc-header">
+            <div class="rc-title">内存使用率</div>
+            <div class="gauge-icon" style="background:rgba(139,92,246,0.1);">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+            </div>
+          </div>
+          <div class="rc-value" style="color:#8B5CF6;">61.2%</div>
+          <div class="progress-bar" style="margin:10px 0;"><div class="progress-fill" style="width:61.2%;background:#8B5CF6;"></div></div>
+          <div class="rc-sub">可用 48GB / 总量 128GB</div>
+        </div>
+        <div class="resource-card">
+          <div class="rc-header">
+            <div class="rc-title">并发请求数</div>
+            <div class="gauge-icon" style="background:rgba(16,185,129,0.1);">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+          </div>
+          <div class="rc-value" style="color:var(--success);">1,247</div>
+          <div class="progress-bar" style="margin:10px 0;"><div class="progress-fill" style="width:62%;background:var(--success);"></div></div>
+          <div class="rc-sub">峰值 2,100 · 容量上限 2,000</div>
+        </div>
+      </div>
+
+      <!-- 负载趋势图 -->
+      <div class="grid-2" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-title">算力负载趋势 · 最近24小时</div>
+          <div class="chart-container" id="chart-compute"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">内存用量趋势 · 最近24小时</div>
+          <div class="chart-container" id="chart-memory"></div>
+        </div>
+      </div>
+
+      <!-- 联动分析 + 服务器明细 -->
+      <div class="grid-2" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-title">算力 · 耗时联动分析</div>
+          <div class="alert-list">
+            <div class="alert-item alert-danger">
+              <div class="alert-content">
+                <div class="title">🔴 高负载 + 高耗时 · 大模型节点</div>
+                <div class="desc">推理集群 A：GPU 利用率 92%，P95 耗时 3,420ms（超阈值），建议扩容推理节点或启用负载均衡</div>
+                <div class="time" style="display:flex;gap:8px;margin-top:6px;">
+                  <button class="btn btn-sm btn-outline" onclick="showModal('scaleModal')">申请扩容</button>
+                  <button class="btn btn-sm btn-outline" onclick="alert('查看历史负载（演示）')">历史负载</button>
+                </div>
+              </div>
+            </div>
+            <div class="alert-item alert-warning">
+              <div class="alert-content">
+                <div class="title">🟡 中负载 + 耗时波动 · 知识库节点</div>
+                <div class="desc">CPU 利用率 58%，耗时标准差 45ms，I/O 存在性能抖动，建议检查向量索引碎片</div>
+                <div class="time" style="margin-top:4px;">建议：执行索引压缩 · 优先级中</div>
+              </div>
+            </div>
+            <div class="alert-item alert-info">
+              <div class="alert-content">
+                <div class="title">🔵 低负载 + 稳定 · 接入网关</div>
+                <div class="desc">CPU 利用率 23%，P95 耗时 15ms，运行正常，资源利用率偏低可考虑缩容</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">服务器资源分配明细</div>
+          <div class="compute-table-wrap">
+            <table>
+              <thead><tr><th>服务器</th><th>类型</th><th>GPU%</th><th>CPU%</th><th>MEM%</th><th>状态</th></tr></thead>
+              <tbody>
+                <tr><td>model-a-01</td><td><span class="tag-chip">推理</span></td><td style="color:var(--danger);">92%</td><td>68%</td><td>74%</td><td><span class="badge badge-warning">高负载</span></td></tr>
+                <tr><td>model-a-02</td><td><span class="tag-chip">推理</span></td><td style="color:var(--warning);">85%</td><td>62%</td><td>70%</td><td><span class="badge badge-warning">高负载</span></td></tr>
+                <tr><td>model-b-01</td><td><span class="tag-chip">推理</span></td><td>58%</td><td>44%</td><td>55%</td><td><span class="badge badge-success">正常</span></td></tr>
+                <tr><td>kb-01</td><td><span class="tag-chip" style="background:rgba(6,182,212,0.08);color:#0891B2;">检索</span></td><td>—</td><td>58%</td><td>62%</td><td><span class="badge badge-warning">抖动</span></td></tr>
+                <tr><td>kb-02</td><td><span class="tag-chip" style="background:rgba(6,182,212,0.08);color:#0891B2;">检索</span></td><td>—</td><td>42%</td><td>48%</td><td><span class="badge badge-success">正常</span></td></tr>
+                <tr><td>gateway-01</td><td><span class="tag-chip" style="background:rgba(16,185,129,0.08);color:#059669;">网关</span></td><td>—</td><td>23%</td><td>32%</td><td><span class="badge badge-success">正常</span></td></tr>
+                <tr><td>asr-01</td><td><span class="tag-chip" style="background:rgba(236,72,153,0.08);color:#DB2777;">语音</span></td><td>45%</td><td>38%</td><td>52%</td><td><span class="badge badge-success">正常</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top:12px;display:flex;gap:8px;">
+            <button class="btn btn-outline btn-sm" style="flex:1;" onclick="alert('刷新资源状态（演示）')">刷新数据</button>
+            <button class="btn btn-primary btn-sm" style="flex:1;" onclick="showModal('scaleModal')">扩容申请</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 历史容量规划 -->
+      <div class="card">
+        <div class="card-title">容量规划 · 未来7天预测</div>
+        <div class="chart-container" id="chart-capacity"></div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- ========== Node Detail Modal ========== -->
+<div class="modal-overlay" id="nodeModal">
+  <div class="modal" style="width:580px;">
+    <div class="modal-header">
+      <h3 id="nodeModalTitle">节点详情</h3>
+      <button class="modal-close" onclick="closeModal('nodeModal')">&times;</button>
+    </div>
+    <div class="modal-body" id="nodeModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('nodeModal')">关闭</button>
+      <button class="btn btn-primary" onclick="alert('跳转请求日志平台（演示）')">查看请求日志</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== Request Detail Modal ========== -->
+<div class="modal-overlay" id="requestModal">
+  <div class="modal" style="width:620px;">
+    <div class="modal-header">
+      <h3 id="requestModalTitle">请求溯源详情</h3>
+      <button class="modal-close" onclick="closeModal('requestModal')">&times;</button>
+    </div>
+    <div class="modal-body" id="requestModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('requestModal')">关闭</button>
+      <button class="btn btn-primary" onclick="alert('查看完整链路 Trace（演示）')">查看完整 Trace</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== Alert Rule Modal ========== -->
+<div class="modal-overlay" id="alertRuleModal">
+  <div class="modal" style="width:560px;">
+    <div class="modal-header"><h3>编辑告警规则</h3><button class="modal-close" onclick="closeModal('alertRuleModal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">模型调用 P95 阈值</label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input class="form-input" value="3000" type="number" style="flex:1;"> <span style="font-size:13px;color:var(--text-secondary);">ms</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">知识库检索 P95 阈值</label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input class="form-input" value="500" type="number" style="flex:1;"> <span style="font-size:13px;color:var(--text-secondary);">ms</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">接入网关 P99 阈值</label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input class="form-input" value="200" type="number" style="flex:1;"> <span style="font-size:13px;color:var(--text-secondary);">ms</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">ASR/TTS P95 阈值</label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input class="form-input" value="800" type="number" style="flex:1;"> <span style="font-size:13px;color:var(--text-secondary);">ms</span>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label class="form-label">告警通知方式</label>
+        <div style="display:flex;gap:12px;font-size:13px;">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" checked> 站内通知</label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" checked> 企业微信</label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox"> 短信通知</label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox"> 邮件</label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('alertRuleModal')">取消</button>
+      <button class="btn btn-primary" onclick="alert('告警规则已保存（演示）'); closeModal('alertRuleModal')">保存规则</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== Scale Modal ========== -->
+<div class="modal-overlay" id="scaleModal">
+  <div class="modal" style="width:560px;">
+    <div class="modal-header"><h3>扩容申请</h3><button class="modal-close" onclick="closeModal('scaleModal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="alert-item alert-warning" style="margin-bottom:16px;">
+        <div class="alert-content">
+          <div class="title">当前大模型推理集群 GPU 利用率 92%，已超过扩容触发阈值</div>
+          <div class="desc">建议增加 2 台推理节点，预计释放 30% GPU 负载</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">扩容目标集群</label>
+        <select class="form-input">
+          <option>模型推理集群 A（高优先）</option>
+          <option>模型推理集群 B</option>
+          <option>知识库检索集群</option>
+          <option>接入网关集群</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">扩容类型</label>
+        <select class="form-input">
+          <option>GPU 计算节点（A100 / H100）</option>
+          <option>CPU 通用节点</option>
+          <option>高内存节点</option>
+        </select>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">扩容数量</label>
+          <input class="form-input" type="number" value="2" min="1" max="10">
+        </div>
+        <div class="form-group">
+          <label class="form-label">预计生效时间</label>
+          <select class="form-input">
+            <option>立即（约 5 分钟）</option>
+            <option>30分钟后</option>
+            <option>1小时后</option>
+            <option>定时（填写时间）</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label class="form-label">申请说明</label>
+        <textarea class="form-input" rows="2" placeholder="说明扩容原因，如：大模型节点 GPU 持续超过 90%，影响响应耗时">大模型推理集群 GPU 利用率持续超过 90%，P95 耗时 3,420ms 超阈值，申请扩容 2 台推理节点</textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('scaleModal')">取消</button>
+      <button class="btn btn-primary" onclick="alert('扩容申请已提交，审批流程已启动（演示）'); closeModal('scaleModal')">提交申请</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== Alert Modal ========== -->
+<div class="modal-overlay" id="alertModal">
+  <div class="modal" style="width:580px;">
+    <div class="modal-header"><h3>告警管理</h3><button class="modal-close" onclick="closeModal('alertModal')">&times;</button></div>
+    <div class="modal-body" style="max-height:380px;overflow-y:auto;">
+      <div class="alert-list">
+        <div class="alert-item alert-danger"><div class="alert-content"><div class="title">模型调用节点 P95 耗时超过阈值</div><div class="desc">当前 P95: 3,420ms，阈值: 3,000ms，持续超标 42 分钟</div><div class="time">2026-05-28 09:38 · <button class="btn btn-sm btn-outline" onclick="closeModal('alertModal')">立即处理</button></div></div></div>
+        <div class="alert-item alert-danger"><div class="alert-content"><div class="title">高负载告警 · 大模型推理集群</div><div class="desc">GPU 利用率 92%（推理节点 model-a-01），建议立即扩容</div><div class="time">2026-05-28 09:15 · <button class="btn btn-sm btn-outline" onclick="showModal('scaleModal')">申请扩容</button></div></div></div>
+        <div class="alert-item alert-warning"><div class="alert-content"><div class="title">知识库节点耗时波动</div><div class="desc">P95 耗时波动标准差 45ms，疑似 I/O 抖动</div><div class="time">2026-05-28 08:55</div></div></div>
+        <div class="alert-item alert-info"><div class="alert-content"><div class="title">并发请求数接近容量上限</div><div class="desc">当前 1,247 / 容量 2,000，建议关注峰值时段</div><div class="time">2026-05-28 08:30</div></div></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('alertModal')">关闭</button>
+      <button class="btn btn-primary" onclick="alert('已全部标记已读（演示）'); closeModal('alertModal')">全部已读</button>
+    </div>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+// Tab switch
+function switchTab(name, el) {
+  ['topology','latency','compute'].forEach(t => {
+    document.getElementById('tab-'+t).style.display = t===name ? 'block' : 'none';
+  });
+  el.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  if (name === 'latency') initLatencyTab();
+  if (name === 'compute') initComputeTab();
+}
+
+// Node detail data
+const NODE_DATA = {
+  user:     {name:'用户端',    avg:'—',      p50:'—',      p95:'—',      p99:'—',      fail:'0%',    timeout:'0%',    status:'normal',  desc:'用户发起请求的起始节点，包含小程序、APP、机器人、H5 四端'},
+  gateway:  {name:'接入网关',  avg:'12ms',   p50:'8ms',    p95:'15ms',   p99:'22ms',   fail:'0.01%', timeout:'0.00%', status:'normal',  desc:'负责请求鉴权、路由转发与流量控制'},
+  dispatch: {name:'调度服务',  avg:'8ms',    p50:'6ms',    p95:'12ms',   p99:'18ms',   fail:'0.02%', timeout:'0.01%', status:'normal',  desc:'智能体路由、模型选择与任务编排中枢'},
+  model:    {name:'大模型',    avg:'2,840ms',p50:'2,100ms',p95:'3,420ms',p99:'4,560ms',fail:'0.15%', timeout:'0.08%', status:'warning', desc:'大模型推理调用节点，当前 P95 超过阈值 3,000ms，推理集群 A 高负载'},
+  kb:       {name:'知识库',    avg:'156ms',  p50:'120ms',  p95:'210ms',  p99:'340ms',  fail:'0.05%', timeout:'0.02%', status:'normal',  desc:'知识库向量检索与语义匹配服务'},
+  asr:      {name:'ASR/TTS',  avg:'320ms',  p50:'240ms',  p95:'480ms',  p99:'720ms',  fail:'0.12%', timeout:'0.05%', status:'normal',  desc:'语音识别（ASR）与语音合成（TTS）服务'}
+};
+
+function showNodeDetail(key) {
+  const d = NODE_DATA[key];
+  document.getElementById('nodeModalTitle').textContent = d.name + ' · 节点详情';
+  const sc = d.status === 'warning' ? 'badge-warning' : 'badge-success';
+  const st = d.status === 'warning' ? '耗时预警' : '正常';
+  document.getElementById('nodeModalBody').innerHTML = `
+    <div style="margin-bottom:16px;">
+      <span class="badge ${sc}">${st}</span>
+      <span style="color:var(--text-secondary);font-size:13px;margin-left:8px;">${d.desc}</span>
+    </div>
+    <div class="node-detail-grid" style="margin-bottom:16px;">
+      <div class="mini-stat"><div class="label">平均耗时</div><div class="value">${d.avg}</div></div>
+      <div class="mini-stat"><div class="label">P50 耗时</div><div class="value">${d.p50}</div></div>
+      <div class="mini-stat"><div class="label">P95 耗时</div><div class="value" style="color:${d.status==='warning'?'var(--danger)':'inherit'}">${d.p95}</div></div>
+      <div class="mini-stat"><div class="label">P99 耗时</div><div class="value">${d.p99}</div></div>
+      <div class="mini-stat"><div class="label">失败率</div><div class="value">${d.fail}</div></div>
+      <div class="mini-stat"><div class="label">超时率</div><div class="value">${d.timeout}</div></div>
+    </div>
+    ${d.status === 'warning' ? `
+      <div class="alert-item alert-warning">
+        <div class="alert-content">
+          <div class="title">⚠ 优化建议</div>
+          <div class="desc">• 检查推理集群负载，GPU 利用率 92%<br>• 考虑启用多模型负载均衡分流<br>• 评估是否需要申请扩容（当前 P95 超阈值 14%）</div>
+        </div>
+      </div>` : ''}`;
+  showModal('nodeModal');
+}
+
+function showRequestDetail(reqId) {
+  document.getElementById('requestModalTitle').textContent = '请求溯源 · ' + reqId;
+  document.getElementById('requestModalBody').innerHTML = `
+    <div style="margin-bottom:16px;">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;">
+        <div class="mini-stat"><div class="label">总耗时</div><div class="value" style="color:var(--danger);">4,560ms</div></div>
+        <div class="mini-stat"><div class="label">状态码</div><div class="value" style="color:var(--success);">200</div></div>
+        <div class="mini-stat"><div class="label">接入端</div><div class="value" style="font-size:14px;">小程序</div></div>
+      </div>
+      <div class="card-title">请求链路耗时分解</div>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="width:80px;color:var(--text-secondary);font-size:12px;">接入网关</span>
+          <div style="flex:1;background:rgba(0,0,0,0.04);border-radius:4px;overflow:hidden;height:14px;">
+            <div style="height:100%;background:#10B981;border-radius:4px;width:0.3%;"></div>
+          </div>
+          <span style="width:60px;text-align:right;font-weight:600;color:#10B981;">12ms</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="width:80px;color:var(--text-secondary);font-size:12px;">调度服务</span>
+          <div style="flex:1;background:rgba(0,0,0,0.04);border-radius:4px;overflow:hidden;height:14px;">
+            <div style="height:100%;background:#8B5CF6;border-radius:4px;width:0.2%;"></div>
+          </div>
+          <span style="width:60px;text-align:right;font-weight:600;color:#8B5CF6;">8ms</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="width:80px;color:var(--text-secondary);font-size:12px;">知识库</span>
+          <div style="flex:1;background:rgba(0,0,0,0.04);border-radius:4px;overflow:hidden;height:14px;">
+            <div style="height:100%;background:#06B6D4;border-radius:4px;width:4%;"></div>
+          </div>
+          <span style="width:60px;text-align:right;font-weight:600;color:#06B6D4;">178ms</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="width:80px;color:var(--text-secondary);font-size:12px;">大模型</span>
+          <div style="flex:1;background:rgba(0,0,0,0.04);border-radius:4px;overflow:hidden;height:14px;">
+            <div style="height:100%;background:#EF4444;border-radius:4px;width:86%;"></div>
+          </div>
+          <span style="width:60px;text-align:right;font-weight:600;color:#EF4444;">3,920ms</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="width:80px;color:var(--text-secondary);font-size:12px;">ASR/TTS</span>
+          <div style="flex:1;background:rgba(0,0,0,0.04);border-radius:4px;overflow:hidden;height:14px;">
+            <div style="height:100%;background:#EC4899;border-radius:4px;width:9%;"></div>
+          </div>
+          <span style="width:60px;text-align:right;font-weight:600;color:#EC4899;">442ms</span>
+        </div>
+      </div>
+    </div>
+    <div class="alert-item alert-danger" style="margin-top:4px;">
+      <div class="alert-content">
+        <div class="title">性能瓶颈：大模型节点占总耗时 86%</div>
+        <div class="desc">推理节点 model-a-01 GPU 利用率 92%，存在排队等待。建议扩容或限流保护。</div>
+      </div>
+    </div>`;
+  showModal('requestModal');
+}
+
+// Slow request list
+function renderSlowList() {
+  const data = [
+    {req:'req_8a3f2', node:'大模型', time:'4,560ms', biz:'文旅咨询'},
+    {req:'req_7b1c9', node:'大模型', time:'4,320ms', biz:'金融问答'},
+    {req:'req_9d4e1', node:'大模型', time:'4,180ms', biz:'通用对话'},
+    {req:'req_2f8a3', node:'知识库',  time:'1,240ms', biz:'文档检索'},
+    {req:'req_5c7b2', node:'ASR/TTS', time:'980ms',  biz:'语音交互'},
+    {req:'req_1a6d8', node:'大模型', time:'3,890ms', biz:'文旅咨询'},
+    {req:'req_4e2f7', node:'知识库',  time:'890ms',  biz:'FAQ匹配'},
+    {req:'req_8b3c5', node:'大模型', time:'3,650ms', biz:'金融问答'},
+    {req:'req_6d9a1', node:'ASR/TTS', time:'820ms',  biz:'语音交互'},
+    {req:'req_3f7e4', node:'知识库',  time:'780ms',  biz:'RAG检索'},
+  ];
+  const colors = {大模型:'badge-danger', 知识库:'badge-warning', 'ASR/TTS':'badge-info'};
+  document.getElementById('slow-list').innerHTML = data.map((d,i) => `
+    <div style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:7px;">
+      <span style="width:20px;height:20px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;
+        background:${i<3?['linear-gradient(135deg,#FFD700,#FFA500)','linear-gradient(135deg,#C0C0C0,#A0A0A0)','linear-gradient(135deg,#CD7F32,#A0522D)'][i]:'rgba(0,0,0,0.04)'};
+        color:${i<3?'#fff':'#64748B'};flex-shrink:0;">${i+1}</span>
+      <code style="flex:1;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${d.req}</code>
+      <span class="badge ${colors[d.node]||'badge-primary'}">${d.node}</span>
+      <span style="font-weight:700;color:var(--danger);min-width:58px;text-align:right;">${d.time}</span>
+    </div>
+  `).join('');
+}
+
+let latencyInited = false, computeInited = false;
+function initLatencyTab() {
+  if (latencyInited) return;
+  latencyInited = true;
+  createLineChart('chart-latency-24h',
+    ['00','02','04','06','08','10','12','14','16','18','20','22'],
+    [
+      {label:'大模型(ms)', data:[2100,2050,1980,2200,2800,3200,3420,3100,2840,2900,3050,2780]},
+      {label:'知识库(ms)', data:[140,135,130,155,180,200,210,195,156,170,185,162]},
+      {label:'ASR/TTS(ms)', data:[280,275,260,295,330,340,350,335,320,325,340,318]}
+    ]
+  );
+  createLineChart('chart-model-percentile',
+    ['00','02','04','06','08','10','12','14','16','18','20','22'],
+    [
+      {label:'P50', data:[1800,1750,1700,1900,2100,2200,2400,2200,2100,2150,2200,2000]},
+      {label:'P95', data:[2800,2750,2700,2900,3100,3300,3420,3200,3000,3050,3100,2900]},
+      {label:'P99', data:[3500,3450,3400,3700,4000,4200,4560,4300,4100,4150,4200,3900]}
+    ]
+  );
+  createDonutChart('donut-latency',
+    [2840,320,156,12,8],
+    ['大模型','ASR/TTS','知识库','网关','调度']
+  );
+}
+
+function initComputeTab() {
+  if (computeInited) return;
+  computeInited = true;
+  createLineChart('chart-compute',
+    ['00','02','04','06','08','10','12','14','16','18','20','22'],
+    [
+      {label:'GPU利用率%', data:[45,42,40,55,72,78,85,92,88,82,78,70]},
+      {label:'CPU利用率%', data:[28,25,22,35,42,48,55,60,52,48,42,38]}
+    ]
+  );
+  createLineChart('chart-memory',
+    ['00','02','04','06','08','10','12','14','16','18','20','22'],
+    [
+      {label:'内存使用率%', data:[52,50,48,54,60,64,68,74,71,68,64,61]},
+      {label:'GPU显存使用%', data:[40,38,36,45,58,62,68,75,72,68,65,60]}
+    ]
+  );
+  createLineChart('chart-capacity',
+    ['今天','明天','后天','+3天','+4天','+5天','+6天'],
+    [
+      {label:'预测GPU利用率%', data:[78,82,86,88,90,92,91]},
+      {label:'预测并发请求', data:[1247,1310,1380,1420,1460,1490,1480]},
+      {label:'当前容量上限%', data:[100,100,100,100,100,100,100]}
+    ]
+  );
+}
+
+// Init topology tab charts
+createBarChart('chart-node-bar',
+  ['网关','调度','大模型','知识库','ASR'],
+  [
+    {label:'P50', data:[8,6,2100,120,240]},
+    {label:'P95', data:[15,12,3420,210,480]}
+  ]
+);
+renderSlowList();
+</script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>新建接入端 · 多端业务数据 · 智能体数据运营平台</title>
+<link rel="stylesheet" href="../../shared.css">
+<style>
+.step-indicator { display:flex; align-items:center; gap:0; margin-bottom:24px; }
+.step-item { display:flex; align-items:center; gap:8px; flex:1; }
+.step-dot { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0; border:2px solid; transition:all 0.3s; }
+.step-dot.active { background:var(--primary); border-color:var(--primary); color:#fff; }
+.step-dot.done { background:var(--success); border-color:var(--success); color:#fff; }
+.step-dot.pending { background:transparent; border-color:rgba(0,0,0,0.12); color:var(--text-muted); }
+.step-label { font-size:12px; font-weight:600; }
+.step-label.active { color:var(--primary); }
+.step-label.done { color:var(--success); }
+.step-label.pending { color:var(--text-muted); }
+.step-line { flex:1; height:2px; background:rgba(0,0,0,0.08); margin:0 8px; }
+.step-line.done { background:var(--success); }
+.step-panel { display:none; }
+.step-panel.active { display:block; }
+.ep-type-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+.ep-type-card { border:2px solid rgba(0,0,0,0.08); border-radius:10px; padding:16px; cursor:pointer; transition:all 0.2s; text-align:center; }
+.ep-type-card:hover { border-color:var(--primary-light); background:rgba(59,130,246,0.02); }
+.ep-type-card.selected { border-color:var(--primary); background:rgba(59,130,246,0.04); }
+.ep-type-card .type-icon { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; margin:0 auto 10px; }
+.ep-type-card .type-name { font-size:13px; font-weight:700; margin-bottom:4px; }
+.ep-type-card .type-desc { font-size:11px; color:var(--text-muted); }
+.perm-tag { display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:20px; border:1px solid rgba(0,0,0,0.1); font-size:12px; cursor:pointer; transition:all 0.2s; margin:3px; }
+.perm-tag.selected { background:rgba(59,130,246,0.08); border-color:var(--primary); color:var(--primary); }
+.code-block { background:#1E293B; border-radius:8px; padding:14px 16px; font-family:'Courier New',monospace; font-size:12px; color:#94A3B8; overflow-x:auto; line-height:1.6; }
+.code-block .kw { color:#60A5FA; }
+.code-block .str { color:#86EFAC; }
+.code-block .cmt { color:#475569; }
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo"><h1>智能体运营平台</h1><p>Agent Operations Center</p></div>
+  <nav class="sidebar-nav">
+    <div class="nav-group-title">总览</div>
+    <a class="nav-item" href="../../overview.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>数据总览</a>
+    <div class="nav-group-title">运维监控</div>
+    <a class="nav-item" href="../../monitor.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>调度资源监控</a>
+    <div class="nav-group-title">业务运营</div>
+    <a class="nav-item active" href="../../multi-endpoint.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>多端业务数据</a>
+    <a class="nav-item" href="../../kb-ops.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>知识库运营</a>
+    <a class="nav-item" href="../../resource-cost.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>资源消耗统计</a>
+  </nav>
+  <div class="sidebar-footer">v1.0.0 · 智能体运营中心</div>
+</aside>
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-title">新建接入端</div>
+    <div class="topbar-right">
+      <div class="topbar-time" id="topbarTime"></div>
+      <a href="../../multi-endpoint.html" class="btn btn-outline btn-sm">← 返回多端数据</a>
+    </div>
+  </header>
+  <div class="content page-enter">
+    <div class="card" style="max-width:640px;">
+      <!-- 步骤指示器 -->
+      <div class="step-indicator">
+        <div class="step-item"><div class="step-dot active" id="dot-1">1</div><span class="step-label active" id="label-1">基本信息</span></div>
+        <div class="step-line" id="line-1-2"></div>
+        <div class="step-item"><div class="step-dot pending" id="dot-2">2</div><span class="step-label pending" id="label-2">接入配置</span></div>
+        <div class="step-line" id="line-2-3"></div>
+        <div class="step-item"><div class="step-dot pending" id="dot-3">3</div><span class="step-label pending" id="label-3">确认 & 集成</span></div>
+      </div>
+
+      <!-- Step 1：基本信息 -->
+      <div class="step-panel active" id="step-1">
+        <div class="section-title" style="font-size:14px;margin-bottom:16px;">选择接入端类型</div>
+        <div class="ep-type-grid" style="margin-bottom:20px;">
+          <div class="ep-type-card selected" id="type-miniprogram" onclick="selectType('miniprogram')">
+            <div class="type-icon" style="background:rgba(7,193,96,0.1);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#07C160" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+            <div class="type-name">小程序</div><div class="type-desc">微信/支付宝/百度等小程序接入</div>
+          </div>
+          <div class="ep-type-card" id="type-robot" onclick="selectType('robot')">
+            <div class="type-icon" style="background:rgba(139,92,246,0.1);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M12 2v4"/><circle cx="12" cy="6" r="2"/><line x1="7" y1="16" x2="7" y2="16"/><line x1="17" y1="16" x2="17" y2="16"/><line x1="7" y1="19" x2="17" y2="19"/></svg></div>
+            <div class="type-name">实体机器人</div><div class="type-desc">导览机器人、服务机器人接入</div>
+          </div>
+          <div class="ep-type-card" id="type-app" onclick="selectType('app')">
+            <div class="type-icon" style="background:rgba(59,130,246,0.1);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18" stroke-width="3" stroke-linecap="round"/></svg></div>
+            <div class="type-name">移动 APP</div><div class="type-desc">iOS / Android 原生 APP 接入</div>
+          </div>
+          <div class="ep-type-card" id="type-h5" onclick="selectType('h5')">
+            <div class="type-icon" style="background:rgba(245,158,11,0.1);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+            <div class="type-name">H5 / Web</div><div class="type-desc">H5 网页嵌入或 Web 端对话接入</div>
+          </div>
+          <div class="ep-type-card" id="type-custom" onclick="selectType('custom')" style="grid-column:1/-1;">
+            <div class="type-icon" style="background:rgba(16,185,129,0.1);margin:0 auto 8px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14"/><path d="M4.93 4.93a10 10 0 000 14.14"/></svg></div>
+            <div class="type-name">自定义端（API 接入）</div><div class="type-desc">通过 REST API 接入，适用于自研系统、第三方平台等</div>
+          </div>
+        </div>
+        <div class="form-group"><label class="form-label">接入端名称 <span style="color:var(--danger);">*</span></label><input class="form-input" id="epName" placeholder="例如：景区导览小程序、前台服务机器人"></div>
+        <div class="grid-2">
+          <div class="form-group"><label class="form-label">接入端唯一标识 <span style="color:var(--danger);">*</span></label><input class="form-input" id="epId" placeholder="例如：wechat_mini_v1"><div style="font-size:11px;color:var(--text-muted);margin-top:4px;">只允许英文、数字、下划线，全平台唯一</div></div>
+          <div class="form-group"><label class="form-label">所属业务场景</label><select class="form-input"><option>文旅服务</option><option>金融问答</option><option>客户服务</option><option>内容导览</option><option>其他</option></select></div>
+        </div>
+        <div class="form-group" style="margin-bottom:0;"><label class="form-label">描述说明</label><textarea class="form-input" rows="2" id="epDesc" placeholder="简要描述该接入端的用途和目标用户群体"></textarea></div>
+      </div>
+
+      <!-- Step 2：接入配置 -->
+      <div class="step-panel" id="step-2">
+        <div class="section-title" style="font-size:14px;margin-bottom:16px;">接入配置</div>
+        <div class="grid-2" style="margin-bottom:16px;">
+          <div class="form-group"><label class="form-label">绑定智能体</label><select class="form-input"><option>文旅服务智能体 v2.1</option><option>通用问答智能体 v1.8</option><option>金融顾问智能体 v1.5</option><option>客服助手智能体 v2.0</option></select></div>
+          <div class="form-group"><label class="form-label">绑定知识库</label><select class="form-input"><option>景区全量知识库</option><option>酒店服务知识库</option><option>金融产品知识库</option><option>通用FAQ知识库</option></select></div>
+        </div>
+        <div class="form-group"><label class="form-label">开放权限</label>
+          <div style="margin-top:6px;">
+            <span class="perm-tag selected" onclick="togglePerm(this)">✓ 文字对话</span>
+            <span class="perm-tag selected" onclick="togglePerm(this)">✓ 语音输入</span>
+            <span class="perm-tag" onclick="togglePerm(this)">图片上传</span>
+            <span class="perm-tag" onclick="togglePerm(this)">文件上传</span>
+            <span class="perm-tag selected" onclick="togglePerm(this)">✓ 知识库检索</span>
+            <span class="perm-tag" onclick="togglePerm(this)">语音播报(TTS)</span>
+            <span class="perm-tag" onclick="togglePerm(this)">多轮记忆</span>
+            <span class="perm-tag" onclick="togglePerm(this)">用户画像</span>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-bottom:16px;">
+          <div class="form-group"><label class="form-label">限流配置（QPS 上限）</label><div style="display:flex;gap:8px;align-items:center;"><input class="form-input" type="number" value="100" style="flex:1;"><span style="font-size:13px;color:var(--text-secondary);white-space:nowrap;">次/秒</span></div></div>
+          <div class="form-group"><label class="form-label">会话超时时长</label><div style="display:flex;gap:8px;align-items:center;"><input class="form-input" type="number" value="30" style="flex:1;"><span style="font-size:13px;color:var(--text-secondary);white-space:nowrap;">分钟</span></div></div>
+        </div>
+        <div class="grid-2" style="margin-bottom:16px;">
+          <div class="form-group"><label class="form-label">开场白设置</label><textarea class="form-input" rows="2" placeholder="用户首次进入时的欢迎语">您好！欢迎使用智能导游服务，我可以为您介绍景区信息、规划游览路线，请问有什么可以帮您？</textarea></div>
+          <div class="form-group"><label class="form-label">兜底回复</label><textarea class="form-input" rows="2" placeholder="当智能体无法回答时的兜底话术">非常抱歉，我暂时无法回答您的问题，请稍后重试或联系人工客服。</textarea></div>
+        </div>
+        <div class="form-group" style="margin-bottom:0;"><label class="form-label">数据埋点与分析</label>
+          <div style="display:flex;gap:16px;font-size:13px;margin-top:6px;">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" checked> 会话全量记录</label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" checked> 用户满意度反馈</label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox"> 用户行为分析</label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox"> 转化漏斗追踪</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3：确认 & 集成 -->
+      <div class="step-panel" id="step-3">
+        <div class="section-title" style="font-size:14px;margin-bottom:16px;">确认配置 & 获取集成代码</div>
+        <div class="card" style="margin-bottom:16px;background:rgba(59,130,246,0.03);border-color:rgba(59,130,246,0.15);">
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;font-size:13px;">
+            <div><span style="color:var(--text-muted);">接入端名称：</span><strong id="confirm-name">—</strong></div>
+            <div><span style="color:var(--text-muted);">端类型：</span><strong id="confirm-type">小程序</strong></div>
+            <div><span style="color:var(--text-muted);">唯一标识：</span><code id="confirm-id" style="font-size:12px;">—</code></div>
+            <div><span style="color:var(--text-muted);">绑定智能体：</span><strong>文旅服务智能体 v2.1</strong></div>
+            <div><span style="color:var(--text-muted);">QPS 上限：</span><strong>100 次/秒</strong></div>
+            <div><span style="color:var(--text-muted);">状态：</span><span class="badge badge-success">待上线</span></div>
+          </div>
+        </div>
+        <div class="form-group"><label class="form-label">AppKey（自动生成）</label>
+          <div style="display:flex;gap:8px;"><input class="form-input" id="appkey-input" value="ak_wechat_mini_7f3a2b9c" readonly style="flex:1;font-family:monospace;font-size:12px;"><button class="btn btn-outline" onclick="copyAppKey()">复制</button></div>
+        </div>
+        <div class="form-group"><label class="form-label">集成示例代码（JavaScript SDK）</label>
+          <div class="code-block">
+<span class="cmt">// 引入 AgentSDK</span>
+<span class="kw">import</span> AgentSDK <span class="kw">from</span> <span class="str">'@agent-ops/sdk'</span>;
+
+<span class="kw">const</span> agent = <span class="kw">new</span> AgentSDK({
+  appKey: <span class="str">"ak_wechat_mini_7f3a2b9c"</span>,
+  endpoint: <span class="str">"wechat_mini_v1"</span>,
+  <span class="cmt">// 可选：自定义开场白</span>
+  greeting: <span class="str">"您好！欢迎使用智能导游服务..."</span>
+});
+
+<span class="cmt">// 发起对话</span>
+agent.chat(<span class="str">"请问今天门票怎么购买？"</span>)
+  .then(res => console.log(res.text));
+          </div>
+        </div>
+        <div class="alert-item alert-info" style="margin-top:4px;">
+          <div class="alert-content">
+            <div class="title">接入端创建成功后，需要完成以下步骤</div>
+            <div class="desc">① 将 AppKey 配置到您的应用中 &nbsp;② 调用 SDK 完成集成 &nbsp;③ 在测试模式下验证对话功能 &nbsp;④ 上线前请确保完成安全审查</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:24px;padding-top:16px;border-top:1px solid rgba(0,0,0,0.06);">
+        <a href="../../multi-endpoint.html" class="btn btn-outline" id="btn-cancel">取消</a>
+        <button class="btn btn-outline" id="btn-prev" style="display:none;" onclick="prevStep()">上一步</button>
+        <button class="btn btn-primary" id="btn-next" onclick="nextStep()">下一步</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="../../shared.js"></script>
+<script>
+let currentStep=1;const totalSteps=3;
+function updateStepUI(){for(let i=1;i<=totalSteps;i++){const dot=document.getElementById('dot-'+i),label=document.getElementById('label-'+i),panel=document.getElementById('step-'+i);if(i<currentStep){dot.className='step-dot done';dot.textContent='✓';label.className='step-label done';}else if(i===currentStep){dot.className='step-dot active';dot.textContent=i;label.className='step-label active';}else{dot.className='step-dot pending';dot.textContent=i;label.className='step-label pending';}panel.className='step-panel'+(i===currentStep?' active':'');}for(let i=1;i<totalSteps;i++){const line=document.getElementById('line-'+i+'-'+(i+1));if(line)line.className='step-line'+(i<currentStep?' done':'');}document.getElementById('btn-prev').style.display=currentStep>1?'inline-flex':'none';document.getElementById('btn-next').textContent=currentStep===totalSteps?'完成创建':'下一步';}
+function nextStep(){if(currentStep===1){const name=document.getElementById('epName').value;if(!name.trim()){alert('请输入接入端名称');return;}document.getElementById('confirm-name').textContent=name;document.getElementById('confirm-id').textContent=document.getElementById('epId').value||'auto_'+Date.now();}if(currentStep<totalSteps){currentStep++;updateStepUI();}else{alert('接入端「'+(document.getElementById('epName').value||'新接入端')+'」创建成功！\n\nAppKey 已生成，请按照集成代码完成对接。（演示）');window.location.href='../../multi-endpoint.html';}}
+function prevStep(){if(currentStep>1){currentStep--;updateStepUI();}}
+let selectedType='miniprogram';const typeNames={miniprogram:'小程序',robot:'实体机器人',app:'移动 APP',h5:'H5 / Web',custom:'自定义端'};
+function selectType(type){['miniprogram','robot','app','h5','custom'].forEach(t=>{document.getElementById('type-'+t).classList.toggle('selected',t===type);});selectedType=type;document.getElementById('confirm-type').textContent=typeNames[type];}
+function togglePerm(el){const active=el.classList.toggle('selected');el.textContent=(active?'✓ ':'')+el.textContent.replace(/^✓ /,'');}
+function copyAppKey(){const val=document.getElementById('appkey-input').value;navigator.clipboard&&navigator.clipboard.writeText(val);alert('AppKey 已复制到剪贴板');}
+</script>
+</body>
+</html>
